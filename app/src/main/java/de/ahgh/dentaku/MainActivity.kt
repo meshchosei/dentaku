@@ -21,7 +21,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            val settings by vm.settings.collectAsState()
+            val settings by vm.controller.settings.collectAsState()
             val dark = settings.isDark(isSystemInDarkTheme())
             // Statusleisten-Symbole passend zum gewählten (nicht nur System-)Modus
             LaunchedEffect(dark) {

@@ -7,6 +7,8 @@ lifecycle = "2.8.1"
 activityCompose = "1.9.0"
 composeBom = "2024.05.00"
 junit = "4.13.2"
+# Compose Multiplatform (Linux-Desktop), passend zu Kotlin 1.9.24
+composeMultiplatform = "1.6.11"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -25,3 +27,5 @@ junit = { group = "junit", name = "junit", version.ref = "junit" }
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }

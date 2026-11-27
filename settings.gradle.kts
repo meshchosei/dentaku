@@ -21,3 +21,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "dentaku"
 include(":app")
+include(":desktop")   // Linux-Desktop (Compose for Desktop), teilt Logik und Oberfläche mit :app

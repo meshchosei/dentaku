@@ -22,10 +22,17 @@ An ad-free Bauhaus **tape calculator** for Android with a scrolling paper tape a
 Download `dentaku-v1.0-release.apk` from the [latest release](../../releases/latest) and check its SHA-256 checksum.
 Requires Android 8.0 (API 26) or newer.
 
+## Linux desktop
+dentaku also runs as a native Linux desktop app with the same design and features. It is built with Compose for Desktop and includes its own Java runtime.
+- **Keyboard and numeric keypad:** `0–9`, `,` or `.`, `+ - * /`, `%`, Enter for `=`, Backspace for `⌫`, Delete for `C`, Escape for `AC`.
+- **Paper feed** with the mouse wheel at the end of the tape.
+- **Install:** unpack `dentaku-linux-*.tar.gz` and run `./dentaku-linux/install.sh` to add a menu entry. Start it with `./dentaku-linux/bin/dentaku`.
+
 ## Build
 ```bash
 ./gradlew testDebugUnitTest
 ./gradlew assembleDebug assembleRelease
+./gradlew :desktop:test :desktop:createReleaseDistributable   # Linux desktop
 ```
 Release signing reads `keystore.properties` (not part of the repository). Without it, the release APK is signed with the debug key.
 

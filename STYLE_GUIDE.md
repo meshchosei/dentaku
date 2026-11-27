@@ -70,3 +70,9 @@ Synthetisiert über `AudioTrack` `MODE_STATIC`, ohne Audiodateien:
 - **Papier-Abriss:** etwa 165 ms, hell, nur bei der Schere.
 
 Der Ton-Schalter und der Lautlosmodus des Telefons haben immer Vorrang.
+
+## 8. Linux-Desktop
+- **Design:** dieselbe Oberfläche wie auf Android (`CalculatorUi`), keine eigenen Desktop-Varianten.
+- **Fenster:** hochkant 380 × 760 px, frei skalierbar, Mindestgröße 300 × 560. Das Fenster-Icon ist das 3×3-Punktlogo auf Anthrazit.
+- **Bedienung:** Doppelklick entspricht dem Doppeltipp. Mausrad am Bon-Ende schiebt Papier vor. Die Tastatur bedient alle Rechentasten, Esc schließt zuerst das Menü.
+

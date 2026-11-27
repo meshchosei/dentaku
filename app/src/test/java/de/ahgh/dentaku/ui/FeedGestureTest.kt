@@ -26,4 +26,11 @@ class FeedGestureTest {
         assertEquals(0, g.onOverscroll(-99f))
         assertEquals(1, g.onOverscroll(-1f))
     }
+
+    @Test fun wheelPauseStartsNewGesture() {
+        val g = FeedGesture(thresholdPx = 100f, maxPerGesture = 3)
+        assertEquals(3, g.onOverscroll(-1000f, nowMs = 0))
+        assertEquals(0, g.onOverscroll(-500f, nowMs = 100))                         // gleiche Geste
+        assertEquals(1, g.onOverscroll(-100f, nowMs = 100 + FeedGesture.IDLE_RESET_MS + 1))  // nach Pause neu
+    }
 }

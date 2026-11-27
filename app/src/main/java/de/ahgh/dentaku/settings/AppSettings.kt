@@ -1,6 +1,5 @@
 package de.ahgh.dentaku.settings
 
-import android.content.SharedPreferences
 import de.ahgh.dentaku.engine.NumberMode
 import de.ahgh.dentaku.engine.Rounding
 
@@ -54,13 +53,6 @@ data class AppSettings(
 interface KeyValueStore {
     fun getString(key: String): String?
     fun putString(key: String, value: String?)
-}
-
-class SharedPrefsStore(private val prefs: SharedPreferences) : KeyValueStore {
-    override fun getString(key: String): String? = prefs.getString(key, null)
-    override fun putString(key: String, value: String?) {
-        prefs.edit().apply { if (value == null) remove(key) else putString(key, value) }.apply()
-    }
 }
 
 /** Liest/schreibt [AppSettings] dauerhaft; unbekannte oder kaputte Werte fallen auf den Standard zurück. */

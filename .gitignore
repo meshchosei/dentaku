@@ -12,3 +12,6 @@ app/build/
 keystore.properties
 *.jks
 *.keystore
+
+# Linux-Desktop-Build
+desktop/build/

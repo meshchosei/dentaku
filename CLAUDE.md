@@ -62,6 +62,28 @@ Eigenständiges Projekt – **nicht** Teil des meshchosei-Repos.
 - Projektseite über GitHub Pages (Branch `main`, Pfad `/`): `https://meshchosei.github.io/dentaku/`. Dazu gehören `index.html` (eigenständig, keine CDNs oder Tracker), `sitemap.xml`, `robots.txt` und `.nojekyll`.
 - GitHub: `meshchosei/dentaku`. Commits als `AHGH <178297952+meshchosei@users.noreply.github.com>`. Erst nach ausdrücklicher Freigabe pushen.
 
+## Linux-Desktop (`:desktop`, Compose for Desktop 1.6.11)
+- **Gemeinsamer Code:** `:desktop` kompiliert die Quellen aus `app/src/main/java` mit. Ausgeschlossen sind nur die Android-Teile: `MainActivity`, `CalcViewModel`, `AudioTrackPlayer`, `SharedPrefsStore` und `ui/CalculatorScreen.kt`.
+  - Logik und Zustand liegen in `CalculatorController`, die komplette Oberfläche in `ui/CalculatorUi.kt`. Beide gelten für **beide** Plattformen.
+  - Neuer gemeinsamer Code darf deshalb **keine** Android-APIs verwenden. Android-Spezifisches gehört in die Hüllen `CalcViewModel` bzw. `CalculatorScreen` (Toast, Haptik, Zurück-Taste).
+- **Desktop-Teile** in `desktop/src/main/kotlin`:
+  - `Main.kt`: Fenster 380 × 760, Minimum 300 × 560, Icon `LogoPainter`.
+  - `DesktopKeyMap`: `0–9`, `,`/`.`, `+ - * /`, `%`, Enter/`=`, Backspace = ⌫, Entf = C, Esc = Menü schließen, sonst AC.
+  - `JavaSoundPlayer` (`javax.sound` `Clip`).
+  - `PropertiesStore`: `~/.config/dentaku/settings.properties`.
+  - `BuildConfig.VERSION_NAME` wird aus `app/build.gradle.kts` generiert.
+- **Mausrad bzw. Touchpad am Bon-Ende** löst wie der Wisch einen Papiervorschub aus (`FeedGesture`, eine neue Geste nach 350 ms Pause).
+- **Tests:** `./gradlew :desktop:test`. Darin rendert `ScreenshotTest` die Oberfläche offscreen nach `desktop/build/screenshots/` – auf dem AWT-Thread, sonst Deadlock.
+- **Linux-Bundle bauen:** `./gradlew :desktop:createReleaseDistributable`. Das ist ein app-image mit eigener Java-Laufzeit, mit ProGuard 7.4.2 verkleinert. Optimierung ist **aus**, weil sie mit Compose zu einem VerifyError führt.
+  ```bash
+  rm -rf /mnt/bunker/dentaku-linux && mkdir -p /mnt/bunker/dentaku-linux
+  cp -rL desktop/build/compose/binaries/main-release/app/dentaku/. /mnt/bunker/dentaku-linux/
+  cp desktop/packaging/{dentaku.desktop.in,install.sh} LICENSE /mnt/bunker/dentaku-linux/
+  (cd /mnt/bunker && tar -czf dentaku-linux-v<VERSION>.tar.gz dentaku-linux)
+  /mnt/bunker/dentaku-linux/install.sh   # Starter in ~/.local/share/applications
+  ```
+- Das Linux-Bundle wird erst nach ausdrücklicher Freigabe auf GitHub veröffentlicht.
+
 ## Rechenwerk
 - `engine/CalcEngine.kt` ist rein funktional (BigDecimal, 34 Stellen) und rechnet wie ein Tischrechner von links nach rechts.
 - **Prozent:** `200 + 19 %` = 238, gedruckt als `+ 19 % [38]`. `200 − 15 %` = 170. `200 × 15 %` = 30. `30 ÷ 15 %` = 200.
