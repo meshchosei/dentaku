@@ -26,7 +26,8 @@ Requires Android 8.0 (API 26) or newer.
 dentaku also runs as a native Linux desktop app with the same design and features. It is built with Compose for Desktop and includes its own Java runtime.
 - **Keyboard and numeric keypad:** `0–9`, `,` or `.`, `+ - * /`, `%`, Enter for `=`, Backspace for `⌫`, Delete for `C`, Escape for `AC`.
 - **Paper feed** with the mouse wheel at the end of the tape.
-- **Install:** unpack `dentaku-linux-*.tar.gz` and run `./dentaku-linux/install.sh` to add a menu entry. Start it with `./dentaku-linux/bin/dentaku`.
+- **Install (Debian/Ubuntu):** `sudo apt install ./dentaku_1.1_amd64.deb`. This installs to `/opt/dentaku`, adds the `dentaku` command, and puts dentaku in the start menu under *Office*. Remove it with `sudo apt remove dentaku`.
+- **Other distributions:** unpack `dentaku-linux-*.tar.gz` and run `./dentaku-linux/install.sh` to add a menu entry. Start it with `./dentaku-linux/bin/dentaku`.
 
 ## Build
 ```bash

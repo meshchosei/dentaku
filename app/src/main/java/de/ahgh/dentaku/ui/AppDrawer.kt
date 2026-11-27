@@ -200,10 +200,12 @@ data class SignetSize(
  * Breite darunter und rechts daneben das geometrische `+` (Gelb/Blau) und `−` (Rot). Im Menü-Kopf und in der TopBar.
  */
 @Composable
-fun TitleSignet(dark: Boolean, size: SignetSize, modifier: Modifier = Modifier) {
+fun TitleSignet(dark: Boolean, size: SignetSize, modifier: Modifier = Modifier, showLogo: Boolean = true) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        BrailleLogo(Modifier.size(size.logo))
-        Spacer(Modifier.width(size.logoGap))
+        if (showLogo) {
+            BrailleLogo(Modifier.size(size.logo))
+            Spacer(Modifier.width(size.logoGap))
+        }
         SignetTitle(dark, size)
         Spacer(Modifier.width(size.signetGap))
         PlusMinusSignet(size)

@@ -91,6 +91,11 @@ fun CalculatorUi(
     drawerState: DrawerState,
     onCopied: (copied: Boolean) -> Unit = {},
     onKeyFeedback: () -> Unit = {},
+    /**
+     * Desktop: schlichter Menü-Button (≡) statt des farbigen Punktlogos in der Kopfzeile, weil die Fenster-
+     * Titelleiste das Logo schon als Icon zeigt. Android behält das Logo (Standard `false`).
+     */
+    menuButton: Boolean = false,
 ) {
     val state by vm.state.collectAsState()
     val p = LocalPalette.current
@@ -124,7 +129,8 @@ fun CalculatorUi(
         ) {
             HeaderBar(
                 dark = dark,
-                onLogo = { scope.launch { drawerState.open() } },
+                menuButton = menuButton,
+                onLogo = { scope.launch { if (drawerState.isOpen) drawerState.close() else drawerState.open() } },
                 onCopy = {
                     val text = vm.tapeText()
                     if (text.isNotEmpty()) clipboard.setText(AnnotatedString(text))
@@ -157,15 +163,20 @@ fun CalculatorUi(
 
 /** Kompakte Kopfzeile: verkleinertes Titel-Signet links (öffnet das Menü), rechts Vorschub, Kopieren, Schere. */
 @Composable
-private fun HeaderBar(dark: Boolean, onLogo: () -> Unit, onCopy: () -> Unit, onCut: () -> Unit, onFeed: () -> Unit) {
+private fun HeaderBar(
+    dark: Boolean, menuButton: Boolean,
+    onLogo: () -> Unit, onCopy: () -> Unit, onCut: () -> Unit, onFeed: () -> Unit,
+) {
     Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (menuButton) MenuButton(onLogo)
         // Titel-Signet aus dem Menü-Kopf, proportional verkleinert; Tipp öffnet das Menü
         TitleSignet(
             dark, SignetSize.TopBar,
             Modifier
                 .clip(KeyShape)
                 .clickable(role = Role.Button, onClickLabel = "Open menu", onClick = onLogo)
-                .padding(vertical = 2.dp, horizontal = 2.dp)
+                .padding(vertical = 2.dp, horizontal = 2.dp),
+            showLogo = !menuButton,
         )
         Spacer(Modifier.weight(1f))
         IconAction(Icons.Filled.ArrowUpward, "Feed paper", onFeed)
@@ -228,6 +239,24 @@ private fun TapePanel(
             ) {
                 itemsIndexed(state.tape) { _, line -> TapeRow(line, paper, onTake, onTogglePaper) }
             }
+        }
+    }
+}
+
+/** Schlichter Bauhaus-Menü-Button: drei einfarbige, eckige Linien (≡) in Schriftfarbe. */
+@Composable
+private fun MenuButton(onClick: () -> Unit) {
+    val p = LocalPalette.current
+    Box(
+        Modifier
+            .size(40.dp)
+            .clip(KeyShape)
+            .clickable(role = Role.Button, onClickLabel = "Menu", onClick = onClick)
+            .semantics { contentDescription = "Menu" },
+        contentAlignment = Alignment.Center
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            repeat(3) { Box(Modifier.width(20.dp).height(2.dp).background(p.ink)) }
         }
     }
 }

@@ -1,0 +1,15 @@
+Package: dentaku
+Version: @VERSION@
+Section: utils
+Priority: optional
+Architecture: amd64
+Installed-Size: @SIZE@
+Depends: libc6, libx11-6, libxext6, libxi6, libxrender1, libxtst6, libfreetype6, libfontconfig1, libasound2t64 | libasound2
+Maintainer: AHGH <178297952+meshchosei@users.noreply.github.com>
+Homepage: https://meshchosei.github.io/dentaku/
+Description: Ad-free Bauhaus tape calculator with dot-matrix display
+ dentaku is a desk calculator with a scrolling paper tape (negatives in red,
+ line feed, copy, cut), a 5x7 dot-matrix display, desk-calculator percent,
+ memory keys, decimals F/0/2/3/4 and 5/4 rounding, and synthesized sounds.
+ It works 100% offline without tracking or ads. A Java runtime is bundled
+ under /opt/dentaku, so no Java installation is needed.

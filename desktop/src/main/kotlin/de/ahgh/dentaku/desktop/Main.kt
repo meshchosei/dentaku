@@ -53,7 +53,8 @@ fun main() = application {
         LaunchedEffect(Unit) { window.minimumSize = Dimension(380, 820) }
         val dark = settings.isDark(isSystemInDarkTheme())
         DentakuTheme(dark = dark, palette = settings.palette) {
-            CalculatorUi(controller, settings, dark, drawerState)
+            // ≡ statt Punktlogo: die Titelleiste zeigt das Logo bereits als Fenster-Icon
+            CalculatorUi(controller, settings, dark, drawerState, menuButton = true)
         }
     }
 }

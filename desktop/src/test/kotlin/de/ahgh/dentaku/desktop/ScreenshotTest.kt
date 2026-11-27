@@ -57,7 +57,7 @@ class ScreenshotTest {
         ImageComposeScene(width = 420 * 2, height = 860 * 2, density = Density(2f)) {
             val settings by c.settings.collectAsState()
             val drawer = rememberDrawerState(if (drawerOpen) DrawerValue.Open else DrawerValue.Closed)
-            DentakuTheme(dark = dark, palette = settings.palette) { CalculatorUi(c, settings, dark, drawer) }
+            DentakuTheme(dark = dark, palette = settings.palette) { CalculatorUi(c, settings, dark, drawer, menuButton = true) }
         }.use { scene ->
             var t = 0L
             repeat(30) { scene.render(t); t += 50_000_000L }   // Animationen (Scrollen) ablaufen lassen

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=dentaku
+GenericName=Tape Calculator
+Comment=Ad-free Bauhaus tape calculator with dot-matrix display
+Exec=dentaku
+Icon=dentaku
+Terminal=false
+Categories=Office;Calculator;
+Keywords=calculator;tape;desk;rechner;dentaku;
+StartupWMClass=de-ahgh-dentaku-desktop-MainKt

@@ -68,6 +68,7 @@ Eigenständiges Projekt – **nicht** Teil des meshchosei-Repos.
   - Logik und Zustand liegen in `CalculatorController`, die komplette Oberfläche in `ui/CalculatorUi.kt`. Beide gelten für **beide** Plattformen.
   - Neuer gemeinsamer Code darf deshalb **keine** Android-APIs verwenden. Android-Spezifisches gehört in die Hüllen `CalcViewModel` bzw. `CalculatorScreen` (Toast, Haptik, Zurück-Taste).
 - **Desktop-Teile** in `desktop/src/main/kotlin`:
+  - Kopfzeile auf dem Desktop: schlichter Menü-Button `≡` (drei Linien in Schriftfarbe, öffnet und schließt das Menü) statt des 3×3-Farblogos (`CalculatorUi(menuButton = true)`), weil die Titelleiste das Logo als Fenster-Icon zeigt. Android behält das Logo.
   - `Main.kt`: Fenster 420 × 860, Minimum 380 × 820, Icon `LogoPainter`. Damit passt das Seitenmenü ohne Scrollen.
   - `DesktopKeyMap`: `0–9`, `,`/`.`, `+ - * /`, `%`, Enter/`=`, Backspace = ⌫, Entf = C, Esc = Menü schließen, sonst AC.
   - `JavaSoundPlayer` (`javax.sound` `Clip`).
@@ -83,7 +84,15 @@ Eigenständiges Projekt – **nicht** Teil des meshchosei-Repos.
   (cd /mnt/bunker && tar -czf dentaku-linux-v<VERSION>.tar.gz dentaku-linux)
   /mnt/bunker/dentaku-linux/install.sh   # Starter in ~/.local/share/applications
   ```
-- Das Linux-Bundle wird erst nach ausdrücklicher Freigabe auf GitHub veröffentlicht.
+- **Debian-Paket** `dentaku_<VERSION>_amd64.deb`: `desktop/packaging/build-deb.sh` (Ziel standardmäßig `/mnt/bunker`), nach `createReleaseDistributable`. Inhalt:
+  - `/opt/dentaku` mit eigener Java-Laufzeit.
+  - Symlink `/usr/bin/dentaku`.
+  - Icons unter `/usr/share/icons/hicolor/{256x256,scalable}/apps/dentaku.{png,svg}`.
+  - `/usr/share/applications/dentaku.desktop` mit `Categories=Office;Calculator;`, also im Startmenü unter „Büro“.
+  - Vorlagen: `desktop/packaging/{control.in,dentaku.desktop,copyright}`.
+  - `Depends` nur auf Standard-X11-, Font- und ALSA-Bibliotheken.
+- Mit installiertem `.deb` keinen zusätzlichen Test-Eintrag in `~/.local/share/applications/` anlegen (doppelte Menüeinträge).
+- Das Linux-Bundle und das `.deb` werden erst nach ausdrücklicher Freigabe auf GitHub veröffentlicht.
 
 ## Rechenwerk
 - `engine/CalcEngine.kt` ist rein funktional (BigDecimal, 34 Stellen) und rechnet wie ein Tischrechner von links nach rechts.
