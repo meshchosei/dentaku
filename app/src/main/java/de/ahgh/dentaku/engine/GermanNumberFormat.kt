@@ -14,8 +14,18 @@ object GermanNumberFormat {
     /** Ab dieser Größe (Betrag) wird in Exponentialschreibweise angezeigt, z. B. `1,2345E16`. */
     private val SCI_THRESHOLD = BigDecimal("1E15")
 
-    /** Formatiert einen berechneten Wert, z. B. `1234567.5` -> `1.234.567,5`. */
-    fun format(value: BigDecimal): String {
+    /**
+     * Formatiert einen berechneten Wert, z. B. `1234567.5` -> `1.234.567,5`.
+     * Mit [fixed] (feste Nachkommastellen) wird mit dessen Rundungsart auf genau so viele Stellen gerundet und
+     * aufgefüllt (`5` -> `5,00`); ohne (F) wie bisher höchstens [MAX_DECIMALS] Stellen ohne Endnullen.
+     */
+    fun format(value: BigDecimal, fixed: NumberMode? = null): String {
+        val d = fixed?.decimals
+        if (d != null) {
+            val r = value.setScale(d, fixed.rounding.mode)
+            if (r.abs() >= SCI_THRESHOLD) return formatScientific(value)
+            return groupPlain(r.toPlainString())   // BigDecimal kennt kein −0 → „0,00“
+        }
         val rounded = value.setScale(MAX_DECIMALS, RoundingMode.HALF_UP)
         if (rounded.signum() == 0) return "0"
         if (rounded.abs() >= SCI_THRESHOLD) return formatScientific(value)

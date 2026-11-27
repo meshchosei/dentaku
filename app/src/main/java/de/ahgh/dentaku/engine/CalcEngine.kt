@@ -4,6 +4,38 @@ import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
 
+/** Rundungsart der Tischrechner-Einstellung. */
+enum class Rounding(val label: String, val mode: RoundingMode) {
+    /** 5/4 – kaufmännisch */
+    HALF_UP("5/4", RoundingMode.HALF_UP),
+    /** ↑ – aufrunden (vom Nullpunkt weg, auch bei negativen Zahlen) */
+    UP("↑", RoundingMode.UP),
+    /** ↓ – abrunden (zum Nullpunkt hin, auch bei negativen Zahlen) */
+    DOWN("↓", RoundingMode.DOWN),
+}
+
+/**
+ * Nachkommastellen-/Rundungs-Einstellung. [decimals] `null` = **F** (Fließkomma, volle Genauigkeit wie bisher;
+ * die Rundungsart wirkt dann nicht). Sonst werden Ergebnisse auf [decimals] Stellen gerundet, mit diesem Wert
+ * wird weitergerechnet, und Display und Bon zeigen genau so viele Stellen.
+ */
+data class NumberMode(val decimals: Int? = null, val rounding: Rounding = Rounding.HALF_UP) {
+    init { require(decimals == null || decimals in 0..GermanNumberFormat.MAX_DECIMALS) }
+
+    val isFloating: Boolean get() = decimals == null
+
+    /** Ergebnis runden (bei F unverändert). */
+    fun round(v: BigDecimal): BigDecimal = decimals?.let { v.setScale(it, rounding.mode) } ?: v
+
+    /** Für die Formatierung: `null` bei F (bisheriges Format), sonst dieser Modus. */
+    fun fixedOrNull(): NumberMode? = if (isFloating) null else this
+
+    companion object {
+        /** Wählbare Nachkommastellen im Menü: F, 0, 2, 3, 4. */
+        val DECIMAL_CHOICES: List<Int?> = listOf(null, 0, 2, 3, 4)
+    }
+}
+
 /** Grundrechenarten mit ihrem Bon-Symbol. */
 enum class Op(val symbol: String) { ADD("+"), SUB("−"), MUL("×"), DIV("÷") }
 
@@ -22,7 +54,11 @@ data class TapeLine(
     /** Fehlertext statt Wert, z. B. bei Division durch null. */
     val error: String? = null,
     /** Leerzeile durch Papiervorschub (Line Feed) – trennt Rechnungsblöcke optisch. */
-    val isFeed: Boolean = false
+    val isFeed: Boolean = false,
+    /** Feste Nachkommastellen für [value] (berechnete Werte bei fester Einstellung); `null` = wie getippt/F. */
+    val valueMode: NumberMode? = null,
+    /** Feste Nachkommastellen für [extra]. */
+    val extraMode: NumberMode? = null,
 ) {
     companion object {
         /** Eine Papiervorschub-Leerzeile (jeweils eigene Instanz, damit jede Zeile als „neu gedruckt“ zählt). */
@@ -75,7 +111,9 @@ data class CalcState(
     val tape: List<TapeLine> = emptyList(),
     val error: String? = null,
     /** Der angezeigte Wert steht schon als Ergebnis auf dem Bon (nicht erneut drucken). */
-    val fromResult: Boolean = false
+    val fromResult: Boolean = false,
+    /** Nachkommastellen/Rundung (Menü). */
+    val mode: NumberMode = NumberMode(),
 ) {
     /** Wert, mit dem die nächste Operation rechnet. */
     val currentValue: BigDecimal get() = entry?.value ?: shown
@@ -86,8 +124,8 @@ data class CalcState(
     val displayText: String
         get() = error ?: when (val e = entry) {
             is Entry.Typed -> GermanNumberFormat.formatEntry(e.raw)
-            is Entry.Value -> GermanNumberFormat.format(e.value)
-            null -> GermanNumberFormat.format(shown)
+            is Entry.Value -> GermanNumberFormat.format(e.value, mode.fixedOrNull())
+            null -> GermanNumberFormat.format(shown, mode.fixedOrNull())
         }
 }
 
@@ -186,7 +224,10 @@ object CalcEngine {
         return s.copy(entry = Entry.Typed(raw))
     }
 
-    private fun allClear(s: CalcState) = CalcState(memory = s.memory, tape = s.tape)
+    private fun allClear(s: CalcState) = CalcState(memory = s.memory, tape = s.tape, mode = s.mode)
+
+    /** Nachkommastellen/Rundung ändern – gilt für alle folgenden Ergebnisse (bereits Gedrucktes bleibt). */
+    fun setMode(s: CalcState, mode: NumberMode): CalcState = s.copy(mode = mode)
 
     // ---------------- Rechnen ----------------
 
@@ -201,28 +242,35 @@ object CalcEngine {
         (s.tape + lines).let { if (it.size > MAX_TAPE_LINES) it.takeLast(MAX_TAPE_LINES) else it }
 
     private fun fail(s: CalcState, vararg lines: TapeLine): CalcState =
-        CalcState(memory = s.memory, tape = print(s, *lines, TapeLine("=", null, isResult = true, error = ERROR_TEXT)), error = ERROR_TEXT)
+        CalcState(memory = s.memory, tape = print(s, *lines, TapeLine("=", null, isResult = true, error = ERROR_TEXT)), error = ERROR_TEXT, mode = s.mode)
+
+    /** Druckformat eines Operanden: getippte Zahlen wie getippt, berechnete/abgerufene mit fester Stellenzahl. */
+    private fun operandMode(s: CalcState): NumberMode? = if (s.entry is Entry.Typed) null else s.mode.fixedOrNull()
 
     private fun operator(s: CalcState, newOp: Op): CalcState {
         val v = s.entry?.value
         if (s.op != null && s.acc != null) {
             if (v == null) return s.copy(op = newOp)                 // nur Rechenart gewechselt
-            val line = TapeLine(s.op.symbol, v)
-            val r = apply(s.acc, s.op, v) ?: return fail(s, line)
+            val line = TapeLine(s.op.symbol, v, valueMode = operandMode(s))
+            val r = s.mode.round(apply(s.acc, s.op, v) ?: return fail(s, line))   // Zwischenergebnis gerundet
             return s.copy(acc = r, op = newOp, entry = null, shown = r, tape = print(s, line), fromResult = false)
         }
         val start = v ?: s.shown
-        val tape = if (v != null || !s.fromResult) print(s, TapeLine("", start)) else s.tape
+        val tape = if (v != null || !s.fromResult) print(s, TapeLine("", start, valueMode = operandMode(s))) else s.tape
         return s.copy(acc = start, op = newOp, entry = null, shown = start, tape = tape, fromResult = false)
     }
 
-    private fun result(s: CalcState, r: BigDecimal, vararg lines: TapeLine): CalcState =
-        s.copy(acc = null, op = null, entry = null, shown = r, tape = print(s, *lines, TapeLine("=", r, isResult = true)), fromResult = true)
+    /** Endergebnis: nach Einstellung gerundet, gedruckt und angezeigt; mit dem gerundeten Wert wird weitergerechnet. */
+    private fun result(s: CalcState, raw: BigDecimal, vararg lines: TapeLine): CalcState {
+        val r = s.mode.round(raw)
+        val line = TapeLine("=", r, isResult = true, valueMode = s.mode.fixedOrNull())
+        return s.copy(acc = null, op = null, entry = null, shown = r, tape = print(s, *lines, line), fromResult = true)
+    }
 
     private fun equals(s: CalcState): CalcState {
         if (s.op != null && s.acc != null) {
             val v = s.currentValue
-            val line = TapeLine(s.op.symbol, v)
+            val line = TapeLine(s.op.symbol, v, valueMode = operandMode(s))
             val r = apply(s.acc, s.op, v) ?: return fail(s, line)
             return result(s, r, line)
         }
@@ -241,13 +289,13 @@ object CalcEngine {
         if (op == null || acc == null) return s.copy(entry = Entry.Value(p.divide(HUNDRED, MC)), fromResult = false)
         return when (op) {
             Op.ADD, Op.SUB -> {
-                val pv = acc.multiply(p, MC).divide(HUNDRED, MC)
+                val pv = s.mode.round(acc.multiply(p, MC).divide(HUNDRED, MC))   // Prozentbetrag gerundet
                 val r = if (op == Op.ADD) acc.add(pv, MC) else acc.subtract(pv, MC)
-                result(s, r, TapeLine(op.symbol, p, percent = true, extra = pv))
+                result(s, r, TapeLine(op.symbol, p, percent = true, extra = pv, valueMode = operandMode(s), extraMode = s.mode.fixedOrNull()))
             }
-            Op.MUL -> result(s, acc.multiply(p, MC).divide(HUNDRED, MC), TapeLine(op.symbol, p, percent = true))
+            Op.MUL -> result(s, acc.multiply(p, MC).divide(HUNDRED, MC), TapeLine(op.symbol, p, percent = true, valueMode = operandMode(s)))
             Op.DIV -> {
-                val line = TapeLine(op.symbol, p, percent = true)
+                val line = TapeLine(op.symbol, p, percent = true, valueMode = operandMode(s))
                 if (p.signum() == 0) fail(s, line) else result(s, acc.divide(p, MC).multiply(HUNDRED, MC), line)
             }
         }
@@ -255,9 +303,10 @@ object CalcEngine {
 
     private fun sqrt(s: CalcState): CalcState {
         val v = s.currentValue
-        if (v.signum() < 0) return fail(s, TapeLine("√", v))
-        val r = sqrt(v)
-        return s.copy(entry = Entry.Value(r), tape = print(s, TapeLine("√", v, extra = r)), fromResult = false)
+        if (v.signum() < 0) return fail(s, TapeLine("√", v, valueMode = operandMode(s)))
+        val r = s.mode.round(sqrt(v))
+        val line = TapeLine("√", v, extra = r, valueMode = operandMode(s), extraMode = s.mode.fixedOrNull())
+        return s.copy(entry = Entry.Value(r), tape = print(s, line), fromResult = false)
     }
 
     /** Quadratwurzel per Newton-Verfahren (BigDecimal.sqrt gibt es auf Android < 33 nicht). */
@@ -282,7 +331,7 @@ object CalcEngine {
         val mem = if (plus) base.memory.add(v, MC) else base.memory.subtract(v, MC)
         return base.copy(
             memory = mem, entry = null, shown = v, acc = null, op = null,
-            tape = print(base, TapeLine(if (plus) "M+" else "M−", v)), fromResult = true
+            tape = print(base, TapeLine(if (plus) "M+" else "M−", v, valueMode = operandMode(base))), fromResult = true
         )
     }
 }
@@ -290,10 +339,10 @@ object CalcEngine {
 /** Bon als sauberer, ausgerichteter Text (für die Zwischenablage). */
 object TapeText {
     fun lineParts(l: TapeLine): Triple<String, String, String> {
-        val num = l.error ?: l.value?.let { GermanNumberFormat.format(it) } ?: ""
+        val num = l.error ?: l.value?.let { GermanNumberFormat.format(it, l.valueMode) } ?: ""
         val suffix = buildString {
             if (l.percent) append(" %")
-            l.extra?.let { append("  [").append(GermanNumberFormat.format(it)).append(']') }
+            l.extra?.let { append("  [").append(GermanNumberFormat.format(it, l.extraMode)).append(']') }
         }
         return Triple(l.symbol, num, suffix)
     }

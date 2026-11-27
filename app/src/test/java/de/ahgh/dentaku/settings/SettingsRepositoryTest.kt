@@ -103,4 +103,32 @@ class SettingsRepositoryTest {
         SettingsRepository(store).save(s)
         assertFalse(SettingsRepository(store).load().displayGreen)
     }
+
+    // ---------------- Nachkommastellen & Rundung ----------------
+
+    @Test fun decimalsAndRoundingDefaultsAndPersist() {
+        val store = MapStore()
+        val d = SettingsRepository(store).load()
+        assertNull("Standard F", d.decimals)
+        assertEquals(de.ahgh.dentaku.engine.Rounding.HALF_UP, d.rounding)
+        listOf<Int?>(null, 0, 2, 3, 4).forEach { dec ->
+            de.ahgh.dentaku.engine.Rounding.entries.forEach { r ->
+                SettingsRepository(store).save(AppSettings(decimals = dec, rounding = r))
+                val l = SettingsRepository(store).load()
+                assertEquals(dec, l.decimals)
+                assertEquals(r, l.rounding)
+                assertEquals(de.ahgh.dentaku.engine.NumberMode(dec, r), l.numberMode)
+            }
+        }
+        assertEquals("F", store.map[SettingsRepository.K_DECIMALS].let { SettingsRepository(store).save(AppSettings()); store.map[SettingsRepository.K_DECIMALS] })
+    }
+
+    @Test fun invalidDecimalsFallBackToFloating() {
+        val store = MapStore()
+        store.map[SettingsRepository.K_DECIMALS] = "7"
+        store.map[SettingsRepository.K_ROUNDING] = "SIDEWAYS"
+        val l = SettingsRepository(store).load()
+        assertNull(l.decimals)
+        assertEquals(de.ahgh.dentaku.engine.Rounding.HALF_UP, l.rounding)
+    }
 }

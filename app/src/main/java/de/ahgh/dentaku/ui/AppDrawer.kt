@@ -54,6 +54,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.ahgh.dentaku.BuildConfig
+import de.ahgh.dentaku.engine.NumberMode
+import de.ahgh.dentaku.engine.Rounding
 import de.ahgh.dentaku.settings.AppSettings
 import de.ahgh.dentaku.settings.PaletteId
 import de.ahgh.dentaku.settings.ThemeMode
@@ -69,6 +71,8 @@ fun AppDrawer(
     onThemeMode: (ThemeMode) -> Unit,
     onSound: (Boolean) -> Unit,
     onPalette: (PaletteId) -> Unit,
+    onDecimals: (Int?) -> Unit,
+    onRounding: (Rounding) -> Unit,
 ) {
     val p = LocalPalette.current
     ModalDrawerSheet(
@@ -119,6 +123,28 @@ fun AppDrawer(
 
             // ---- unten verankert (ohne Trennstrich darüber): Hell/Dunkel + Ton, darunter Farbschema ----
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp)) {
+                // Tischrechner-Einstellungen: Nachkommastellen (F 0 2 3 4) und Rundung (5/4 ↑ ↓), rahmenlos
+                ChoiceRow(
+                    NumberMode.DECIMAL_CHOICES,
+                    selected = settings.decimals,
+                    label = { it?.toString() ?: "F" },
+                    desc = { if (it == null) "Decimals: floating" else "Decimals: $it" },
+                    onSelect = onDecimals,
+                )
+                ChoiceRow(
+                    Rounding.entries,
+                    selected = settings.rounding,
+                    label = { it.label },
+                    desc = {
+                        when (it) {
+                            Rounding.HALF_UP -> "Rounding: half up"
+                            Rounding.UP -> "Rounding: up"
+                            Rounding.DOWN -> "Rounding: down"
+                        }
+                    },
+                    onSelect = onRounding,
+                )
+                Spacer(Modifier.height(4.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     ToggleBox(Icons.Filled.LightMode, "Light", active = !dark, tint = Color(BrailleLogoSpec.YELLOW)) { onThemeMode(ThemeMode.LIGHT) }
                     ToggleBox(Icons.Filled.DarkMode, "Dark", active = dark, tint = Color(BrailleLogoSpec.BLUE)) { onThemeMode(ThemeMode.DARK) }
@@ -248,6 +274,34 @@ object TitleFit {
 private fun SectionLabel(text: String) {
     val p = LocalPalette.current
     Text(text, color = p.inkMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+}
+
+/** Rahmenlose Auswahlzeile: aktiver Wert voll deckend und fett, die übrigen blass (wie die Paletten). */
+@Composable
+private fun <T> ChoiceRow(
+    options: List<T>, selected: T, label: (T) -> String, desc: (T) -> String, onSelect: (T) -> Unit,
+) {
+    val p = LocalPalette.current
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        options.forEach { o ->
+            val active = o == selected
+            Box(
+                Modifier
+                    .weight(1f)
+                    .height(36.dp)
+                    .clip(BauhausCorner)
+                    .clickable(role = Role.RadioButton) { onSelect(o) }
+                    .semantics { contentDescription = desc(o); this.selected = active },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    label(o), color = p.ink, fontSize = 16.sp,
+                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                    modifier = Modifier.alpha(if (active) 1f else UNUSED_PALETTE_ALPHA)
+                )
+            }
+        }
+    }
 }
 
 /** Rahmenloser Icon-Schalter: aktiv = volle Deckkraft, inaktiv = gedimmt (kein Rahmen, kein Unterstrich). */

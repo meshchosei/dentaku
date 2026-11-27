@@ -5,7 +5,7 @@ Eigenständiges Projekt – **nicht** Teil des meshchosei-Repos.
 
 ## Identität & Version
 - App-Name `dentaku` (`res/values/strings.xml`), keine Übersetzungsdateien; das Menü ist englisch.
-- Version bleibt **`1.0`** (`versionCode = 1`, `versionName = "1.0"`) bis zur Veröffentlichung. Der About-Bereich zeigt `Version 1.0` aus `BuildConfig`, `VersionTest` prüft das.
+- v1.0 ist auf GitHub veröffentlicht. In Arbeit ist **`1.1`** (`versionCode = 2`, `versionName = "1.1"`), nur lokal bis zur Push-Freigabe. Der About-Bereich zeigt die Version aus `BuildConfig`, `VersionTest` prüft sie.
 - `applicationId = "de.ahgh.dentaku"` (Paket `de.ahgh.dentaku`, Debug: `.debug`; pseudonym, keine Klarnamen), `minSdk 26`, `targetSdk/compileSdk 35`.
 - **Null Berechtigungen**: kein Internet, kein Tracking, keine Werbung. Nach jedem Build mit `aapt2 dump badging` prüfen. Erlaubt ist nur die interne androidx-Berechtigung `…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.
 
@@ -14,6 +14,10 @@ Eigenständiges Projekt – **nicht** Teil des meshchosei-Repos.
 - **Kopfzeile:** links das komplette Titel-Signet aus dem Menü-Kopf (`TitleSignet`, Größe `SignetSize.TopBar`, also Faktor 0,7 von `SignetSize.Drawer`): Punktlogo, `dentaku` mit rotem `the calculator` und `+ −`. Ein Tipp darauf öffnet das Menü. Rechts nur drei Icons: `ArrowUpward` (Papiervorschub), `ContentCopy` (Bon kopieren) und `ContentCut` (Bon abschneiden). Kein „BON“-Text, kein Hinweistext im leeren Bon.
 - **Seitenmenü** (Tipp aufs Logo oder Wisch von links):
   - Oben: About mit Version, „Ad-free Bauhaus tape calculator with dot-matrix display“, „100% offline – no tracking, no ads, no permissions“ und den Open-Source-Hinweisen.
+  - Unten, direkt über den Icons, zwei rahmenlose Auswahlzeilen (aktiv `alpha 1f` und fett, inaktiv `0.28f`, keine Kästen):
+    - **Nachkommastellen:** `F` (Standard) | `0` | `2` | `3` | `4`.
+    - **Rundung:** `5/4` (Standard) | `↑` | `↓`.
+    - Beide werden gespeichert (`decimals`, `rounding`).
   - Unten nebeneinander: Tag- und Nacht-Icon (`LightMode`/`DarkMode`) und Ton-Icon (`VolumeUp`/`VolumeOff`).
   - Darunter die **4 dreifarbigen waagerechten Paletten-Balken**: `height = 5.dp`, je `Modifier.weight(1f)`, `Arrangement.spacedBy(10.dp)` über die gesamte Menübreite. Drei gleich breite Segmente ohne Lücke (clearKey | opKey | equalsKey). Aktiv `alpha = 1f`, inaktiv `alpha = 0.28f`. Keine Überschrift, keine Namen sichtbar; der Name steht nur in der TalkBack-Beschreibung.
   - Abstand Icon-Zeile → Balken ist halbiert: sichtbar etwa 16 dp statt 33 dp (kein Spacing in der Spalte, `PALETTE_TOP_PAD = 5.dp`).
@@ -61,15 +65,21 @@ Eigenständiges Projekt – **nicht** Teil des meshchosei-Repos.
 - `engine/CalcEngine.kt` ist rein funktional (BigDecimal, 34 Stellen) und rechnet wie ein Tischrechner von links nach rechts.
 - **Prozent:** `200 + 19 %` = 238, gedruckt als `+ 19 % [38]`. `200 − 15 %` = 170. `200 × 15 %` = 30. `30 ÷ 15 %` = 200.
 - π, √ (eigenes Newton-Verfahren), MC/MR/M+/M−. AC löscht die Rechnung, Speicher und Bon bleiben.
+- **Nachkommastellen/Rundung** (`NumberMode`, `Rounding`):
+  - Bei `F` bleibt alles wie bisher, also volle Genauigkeit und die Rundungsart wirkt nicht.
+  - Bei 0/2/3/4 werden **berechnete** Werte gerundet: Ergebnisse, Zwischenergebnisse, Prozentbetrag und √. Gerundet wird mit `HALF_UP` (5/4), `UP` (↑, vom Nullpunkt weg) oder `DOWN` (↓, zum Nullpunkt hin).
+  - Mit dem gerundeten Wert wird weitergerechnet: `1 ÷ 3 = × 3 =` ergibt `0,99`.
+  - Display und Bon zeigen dann genau so viele Stellen (`5,00`). Getippte Zahlen erscheinen wie getippt.
+  - Bereits Gedrucktes bleibt beim Umstellen unverändert (`TapeLine.valueMode`/`extraMode`).
 - **Zahlenformat** deutsch: `1.234,56`, höchstens 10 Nachkommastellen, ab 10¹⁵ als `E`-Schreibweise.
 
 ## Arbeitsablauf nach jeder Code-Änderung
 ```bash
 ./gradlew --offline testDebugUnitTest          # alle Tests müssen grün sein
 ./gradlew --offline assembleDebug assembleRelease
-cp app/build/outputs/apk/debug/app-debug.apk       /mnt/bunker/dentaku-v1.0.apk
-cp app/build/outputs/apk/release/app-release.apk   /mnt/bunker/dentaku-v1.0-release.apk
-~/android-sdk/build-tools/34.0.0/apksigner verify --print-certs /mnt/bunker/dentaku-v1.0-release.apk
+cp app/build/outputs/apk/debug/app-debug.apk       /mnt/bunker/dentaku-v1.1.apk
+cp app/build/outputs/apk/release/app-release.apk   /mnt/bunker/dentaku-v1.1-release.apk
+~/android-sdk/build-tools/34.0.0/apksigner verify --print-certs /mnt/bunker/dentaku-v1.1-release.apk
 ```
 - Das Release wird über `keystore.properties` signiert (in `.gitignore`). Der Keystore liegt in `~/tischrechner-dev/dentaku-release.jks`, CN=dentaku, O=AHGH. **Niemals committen und niemals verlieren.**
 - Neue Logik kommt als reine, testbare Kotlin-Objekte (Muster: `KeypadLayout`, `TapeStyle`, `DotMatrixFont`, `SoundSynth`) mit Unit-Tests unter `app/src/test`.

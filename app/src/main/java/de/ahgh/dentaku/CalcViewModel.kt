@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import de.ahgh.dentaku.engine.CalcEngine
 import de.ahgh.dentaku.engine.CalcState
 import de.ahgh.dentaku.engine.Key
+import de.ahgh.dentaku.engine.Rounding
 import de.ahgh.dentaku.engine.TapeText
 import de.ahgh.dentaku.settings.AppSettings
 import de.ahgh.dentaku.settings.PaletteId
@@ -27,7 +28,7 @@ class CalcViewModel(app: Application) : AndroidViewModel(app) {
 
     private val sound = CalculatorSoundEngine(AudioTrackPlayer(app), enabled = _settings.value.soundOn)
 
-    private val _state = MutableStateFlow(CalcState())
+    private val _state = MutableStateFlow(CalcState(mode = _settings.value.numberMode))
     val state: StateFlow<CalcState> = _state.asStateFlow()
 
     fun press(key: Key) {
@@ -56,12 +57,15 @@ class CalcViewModel(app: Application) : AndroidViewModel(app) {
         val s = f(_settings.value)
         _settings.value = s
         sound.enabled = s.soundOn
+        if (_state.value.mode != s.numberMode) _state.update { CalcEngine.setMode(it, s.numberMode) }
         repo.save(s)
     }
 
     fun setThemeMode(mode: ThemeMode) = change { it.copy(themeMode = mode) }
     fun setSoundOn(on: Boolean) = change { it.copy(soundOn = on) }
     fun setPalette(p: PaletteId) = change { it.copy(palette = p) }
+    fun setDecimals(d: Int?) = change { it.copy(decimals = d) }
+    fun setRounding(r: Rounding) = change { it.copy(rounding = r) }
     /** Doppeltipp aufs Punktmatrix-Display: Matrix-Grün an/aus. */
     fun toggleDisplayGreen() = change { it.toggleDisplayGreen() }
 

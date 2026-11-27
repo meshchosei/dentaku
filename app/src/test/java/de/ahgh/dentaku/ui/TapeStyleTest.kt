@@ -140,4 +140,15 @@ class TapeStyleTest {
         val t = tape(Key.Digit(1), Key.Operator(Op.DIV), Key.Digit(0), Key.Equals)
         assertTrue(TapeStyle.isRedLine(t.last()))
     }
+
+    @Test fun negativeRedRespectsFixedRounding() {
+        val tiny = BigDecimal("-0.004")
+        val two = de.ahgh.dentaku.engine.NumberMode(2)
+        assertFalse(TapeStyle.isNegative(tiny, two))                       // wird zu 0,00
+        val up = de.ahgh.dentaku.engine.NumberMode(2, de.ahgh.dentaku.engine.Rounding.UP)
+        assertTrue(TapeStyle.isNegative(tiny, up))                          // wird zu −0,01
+        val a = TapeStyle.numberText(BigDecimal("-1.5"), null, ink, red, fixed = two)
+        assertEquals("−1,50", a.text)
+        assertEquals(red, singleColor(a))
+    }
 }

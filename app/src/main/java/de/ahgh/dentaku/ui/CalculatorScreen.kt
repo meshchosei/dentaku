@@ -108,6 +108,8 @@ fun CalculatorScreen(vm: CalcViewModel, settings: AppSettings, dark: Boolean) {
                 onThemeMode = vm::setThemeMode,
                 onSound = vm::setSoundOn,
                 onPalette = vm::setPalette,
+                onDecimals = vm::setDecimals,
+                onRounding = vm::setRounding,
             )
         }
     ) {
@@ -297,7 +299,7 @@ private fun TapeRow(line: TapeLine, paper: TapePaper, onTake: (BigDecimal) -> Un
             val lineInk = TapeStyle.lineColor(line, paper.ink, paper.negative)
             Text(line.symbol, style = TapeFont, color = lineInk, fontWeight = weight, modifier = Modifier.width(40.dp))
             // Rote Zeile (negativ, Subtraktion, Fehler): komplett rot – inkl. Vorzeichen
-            val num = TapeStyle.numberText(line.value, line.error, paper.ink, paper.negative, forceRed = red)
+            val num = TapeStyle.numberText(line.value, line.error, paper.ink, paper.negative, forceRed = red, fixed = line.valueMode)
             Text(
                 num, style = TapeFont, fontWeight = weight, textAlign = TextAlign.End, maxLines = 1,
                 modifier = Modifier
@@ -313,7 +315,7 @@ private fun TapeRow(line: TapeLine, paper: TapePaper, onTake: (BigDecimal) -> Un
         }
         line.extra?.let { ex ->
             Text(
-                TapeStyle.numberText(ex, null, paper.muted, paper.negative, bracket = true, forceRed = TapeStyle.isRedLine(line)),
+                TapeStyle.numberText(ex, null, paper.muted, paper.negative, bracket = true, forceRed = TapeStyle.isRedLine(line), fixed = line.extraMode),
                 style = TapeFont.copy(fontSize = 15.sp),
                 textAlign = TextAlign.End, maxLines = 1,
                 modifier = Modifier

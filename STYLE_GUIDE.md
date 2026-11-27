@@ -58,6 +58,7 @@ Verbindliche Gestaltungsregeln. Den technischen Ablauf für Build und Release be
 - **Kopf:** Titel-Signet auf der dunkleren Kopffläche, darunter genau ein Trennstrich.
 - **About:** Version, Kurzbeschreibung, Datenschutz und Open-Source-Hinweise, einschließlich GPL-3.0.
 - **Unten, ohne Trennstrich:**
+  - Zwei rahmenlose Auswahlzeilen: Nachkommastellen `F 0 2 3 4` und Rundung `5/4 ↑ ↓`. Aktiv voll deckend und fett, inaktiv `0.28f`.
   - Light, Dark und Ton als rahmenlose Icons.
   - Darunter mit halbem Abstand vier dreifarbige Paletten-Balken: `height = 5.dp`, je `weight(1f)`, `spacedBy(10.dp)`, aktiv `alpha 1f`, inaktiv `0.28f`.
   - Ganz unten rechtsbündig `🄯2026 AHGH`.

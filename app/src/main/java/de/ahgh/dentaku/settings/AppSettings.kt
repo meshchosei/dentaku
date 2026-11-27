@@ -1,6 +1,8 @@
 package de.ahgh.dentaku.settings
 
 import android.content.SharedPreferences
+import de.ahgh.dentaku.engine.NumberMode
+import de.ahgh.dentaku.engine.Rounding
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
@@ -23,7 +25,13 @@ data class AppSettings(
     val hasSeenTapeHint: Boolean = false,
     /** Punktmatrix leuchtet in klassischem VFD-/Matrix-Grün statt der normalen Displayfarbe (Doppeltipp aufs Display). */
     val displayGreen: Boolean = false,
+    /** Nachkommastellen: `null` = F (Fließkomma, Standard), sonst 0/2/3/4. */
+    val decimals: Int? = null,
+    /** Rundungsart (Standard 5/4 kaufmännisch). */
+    val rounding: Rounding = Rounding.HALF_UP,
 ) {
+    val numberMode: NumberMode get() = NumberMode(decimals, rounding)
+
     fun isDark(systemDark: Boolean): Boolean = when (themeMode) {
         ThemeMode.SYSTEM -> systemDark
         ThemeMode.LIGHT -> false
@@ -66,6 +74,10 @@ class SettingsRepository(private val store: KeyValueStore) {
             paperCream = store.getString(K_PAPER)?.toBooleanStrictOrNull(),
             hasSeenTapeHint = store.getString(K_TAPE_HINT)?.toBooleanStrictOrNull() ?: d.hasSeenTapeHint,
             displayGreen = store.getString(K_DISPLAY_GREEN)?.toBooleanStrictOrNull() ?: d.displayGreen,
+            decimals = store.getString(K_DECIMALS)?.let { v ->
+                if (v == DECIMALS_FLOAT) null else v.toIntOrNull()?.takeIf { it in NumberMode.DECIMAL_CHOICES }
+            } ?: d.decimals,
+            rounding = store.getString(K_ROUNDING)?.let { runCatching { Rounding.valueOf(it) }.getOrNull() } ?: d.rounding,
         )
     }
 
@@ -76,6 +88,8 @@ class SettingsRepository(private val store: KeyValueStore) {
         store.putString(K_PAPER, s.paperCream?.toString())
         store.putString(K_TAPE_HINT, s.hasSeenTapeHint.toString())
         store.putString(K_DISPLAY_GREEN, s.displayGreen.toString())
+        store.putString(K_DECIMALS, s.decimals?.toString() ?: DECIMALS_FLOAT)
+        store.putString(K_ROUNDING, s.rounding.name)
     }
 
     companion object {
@@ -85,5 +99,8 @@ class SettingsRepository(private val store: KeyValueStore) {
         const val K_PAPER = "paper_cream_v2"
         const val K_TAPE_HINT = "has_seen_tape_hint"
         const val K_DISPLAY_GREEN = "display_green"
+        const val K_DECIMALS = "decimals"
+        const val K_ROUNDING = "rounding"
+        const val DECIMALS_FLOAT = "F"
     }
 }

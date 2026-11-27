@@ -14,6 +14,7 @@ An ad-free Bauhaus **tape calculator** for Android with a scrolling paper tape a
   - Percent: `200 + 19 %` = 238 (printed as `+ 19 % [38]`), `200 − 15 %` = 170, `200 × 15 %` = 30.
   - Also `π`, `√`, `MC MR M− M+`, `00`, `+/−`, `⌫`, `C`, `AC`.
   - 34-digit internal precision, German number format (`1.234,56`).
+  - Classic decimal and rounding switches: `F` (floating), `0`, `2`, `3`, `4` decimals, and `5/4`, `↑`, `↓` rounding.
 - **Sound:** synthesized key click, paper feed and paper tear, generated in the app with no audio files. Mute it in the menu; the app also stays silent when the phone is in silent or vibrate mode.
 - **Themes:** Light/Dark and four colour schemes (Bauhaus Classic, Warm Paper, High Contrast, Monochrome).
 
