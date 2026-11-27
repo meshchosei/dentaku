@@ -111,6 +111,7 @@ fun CalculatorUi(
                 onPalette = vm::setPalette,
                 onDecimals = vm::setDecimals,
                 onRounding = vm::setRounding,
+                onClose = { scope.launch { drawerState.close() } },
             )
         }
     ) {

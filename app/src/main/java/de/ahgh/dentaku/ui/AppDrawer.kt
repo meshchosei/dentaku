@@ -73,6 +73,8 @@ fun AppDrawer(
     onPalette: (PaletteId) -> Unit,
     onDecimals: (Int?) -> Unit,
     onRounding: (Rounding) -> Unit,
+    /** Klick auf den Menü-Kopf (Logo oben links) schließt das Menü wieder. */
+    onClose: () -> Unit = {},
 ) {
     val p = LocalPalette.current
     ModalDrawerSheet(
@@ -89,6 +91,7 @@ fun AppDrawer(
                 Modifier
                     .fillMaxWidth()
                     .background(p.drawerHeader)
+                    .clickable(role = Role.Button, onClickLabel = "Close menu", onClick = onClose)
                     .statusBarsPadding()
                     .padding(horizontal = 20.dp, vertical = 18.dp),
                 verticalAlignment = Alignment.CenterVertically

@@ -21,6 +21,7 @@ Eigenständiges Projekt – **nicht** Teil des meshchosei-Repos.
   - Unten nebeneinander: Tag- und Nacht-Icon (`LightMode`/`DarkMode`) und Ton-Icon (`VolumeUp`/`VolumeOff`).
   - Darunter die **4 dreifarbigen waagerechten Paletten-Balken**: `height = 5.dp`, je `Modifier.weight(1f)`, `Arrangement.spacedBy(10.dp)` über die gesamte Menübreite. Drei gleich breite Segmente ohne Lücke (clearKey | opKey | equalsKey). Aktiv `alpha = 1f`, inaktiv `alpha = 0.28f`. Keine Überschrift, keine Namen sichtbar; der Name steht nur in der TalkBack-Beschreibung.
   - Abstand Icon-Zeile → Balken ist halbiert: sichtbar etwa 16 dp statt 33 dp (kein Spacing in der Spalte, `PALETTE_TOP_PAD = 5.dp`).
+  - Ein Klick auf den Menü-Kopf (Logo oben links) schließt das Menü wieder, ebenso ein Klick daneben oder Esc auf dem Desktop.
   - Ganz unten exakt `🄯2026 AHGH`, ohne Leerzeichen, **rechtsbündig** (`Modifier.fillMaxWidth()`, `textAlign = TextAlign.End`). Der Abstand Balken → Fußzeile ist halbiert auf etwa 12 dp (`PALETTE_BOTTOM_PAD`).
   - Nur **ein** Trennstrich (`HorizontalDivider`) unter dem Menü-Kopf, kein Trennstrich über dem unteren Bereich.
   - Menü-Kopf: Punktlogo, daneben `dentaku` (26 sp, SemiBold) und darunter `the calculator` in Bauhaus-Rot (hell `#D62828`, dunkel `#EF5350`). Dessen `letterSpacing` wird gemessen (`TitleFit`), damit er exakt so breit ist wie `dentaku`. Mit 8 dp Abstand (halbiert) rechts daneben ein geometrisches Signet: `+` (senkrecht Gelb `#F2B705`, waagerecht Blau `#1D5BA6`) und `−` in Rot `#D62828`. Kein dreifarbiger Balken unter dem Titel.
@@ -67,7 +68,7 @@ Eigenständiges Projekt – **nicht** Teil des meshchosei-Repos.
   - Logik und Zustand liegen in `CalculatorController`, die komplette Oberfläche in `ui/CalculatorUi.kt`. Beide gelten für **beide** Plattformen.
   - Neuer gemeinsamer Code darf deshalb **keine** Android-APIs verwenden. Android-Spezifisches gehört in die Hüllen `CalcViewModel` bzw. `CalculatorScreen` (Toast, Haptik, Zurück-Taste).
 - **Desktop-Teile** in `desktop/src/main/kotlin`:
-  - `Main.kt`: Fenster 380 × 760, Minimum 300 × 560, Icon `LogoPainter`.
+  - `Main.kt`: Fenster 420 × 860, Minimum 380 × 820, Icon `LogoPainter`. Damit passt das Seitenmenü ohne Scrollen.
   - `DesktopKeyMap`: `0–9`, `,`/`.`, `+ - * /`, `%`, Enter/`=`, Backspace = ⌫, Entf = C, Esc = Menü schließen, sonst AC.
   - `JavaSoundPlayer` (`javax.sound` `Clip`).
   - `PropertiesStore`: `~/.config/dentaku/settings.properties`.

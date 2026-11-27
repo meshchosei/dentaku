@@ -28,7 +28,7 @@ import java.awt.Dimension
 fun main() = application {
     val controller = remember { CalculatorController(PropertiesStore(PropertiesStore.defaultFile()), JavaSoundPlayer()) }
     val settings by controller.settings.collectAsState()
-    val windowState = rememberWindowState(size = DpSize(380.dp, 760.dp))
+    val windowState = rememberWindowState(size = DpSize(420.dp, 860.dp))   // Seitenmenü passt ohne Scrollen
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
@@ -50,7 +50,7 @@ fun main() = application {
             true
         },
     ) {
-        LaunchedEffect(Unit) { window.minimumSize = Dimension(300, 560) }
+        LaunchedEffect(Unit) { window.minimumSize = Dimension(380, 820) }
         val dark = settings.isDark(isSystemInDarkTheme())
         DentakuTheme(dark = dark, palette = settings.palette) {
             CalculatorUi(controller, settings, dark, drawerState)

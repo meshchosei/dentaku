@@ -54,7 +54,7 @@ class ScreenshotTest {
     private fun shotOnEdt(name: String, dark: Boolean, drawerOpen: Boolean) {
         val c = controller(dark)
         val out = File("build/screenshots").apply { mkdirs() }.resolve("$name.png")
-        ImageComposeScene(width = 380 * 2, height = 760 * 2, density = Density(2f)) {
+        ImageComposeScene(width = 420 * 2, height = 860 * 2, density = Density(2f)) {
             val settings by c.settings.collectAsState()
             val drawer = rememberDrawerState(if (drawerOpen) DrawerValue.Open else DrawerValue.Closed)
             DentakuTheme(dark = dark, palette = settings.palette) { CalculatorUi(c, settings, dark, drawer) }

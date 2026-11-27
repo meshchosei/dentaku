@@ -55,7 +55,7 @@ Verbindliche Gestaltungsregeln. Den technischen Ablauf für Build und Release be
   ```
 
 ## 6. Seitenmenü
-- **Kopf:** Titel-Signet auf der dunkleren Kopffläche, darunter genau ein Trennstrich.
+- **Kopf:** Titel-Signet auf der dunkleren Kopffläche, darunter genau ein Trennstrich. Ein Klick auf den Kopf schließt das Menü.
 - **About:** Version, Kurzbeschreibung, Datenschutz und Open-Source-Hinweise, einschließlich GPL-3.0.
 - **Unten, ohne Trennstrich:**
   - Zwei rahmenlose Auswahlzeilen: Nachkommastellen `F 0 2 3 4` und Rundung `5/4 ↑ ↓`. Aktiv voll deckend und fett, inaktiv `0.28f`.
@@ -73,6 +73,6 @@ Der Ton-Schalter und der Lautlosmodus des Telefons haben immer Vorrang.
 
 ## 8. Linux-Desktop
 - **Design:** dieselbe Oberfläche wie auf Android (`CalculatorUi`), keine eigenen Desktop-Varianten.
-- **Fenster:** hochkant 380 × 760 px, frei skalierbar, Mindestgröße 300 × 560. Das Fenster-Icon ist das 3×3-Punktlogo auf Anthrazit.
+- **Fenster:** hochkant 420 × 860 dp, frei skalierbar, Mindestgröße 380 × 820, damit das Seitenmenü ohne Scrollen passt. Das Fenster-Icon ist das 3×3-Punktlogo auf Anthrazit.
 - **Bedienung:** Doppelklick entspricht dem Doppeltipp. Mausrad am Bon-Ende schiebt Papier vor. Die Tastatur bedient alle Rechentasten, Esc schließt zuerst das Menü.
 
