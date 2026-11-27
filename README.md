@@ -1,0 +1,36 @@
+# dentaku – the calculator
+
+An ad-free Bauhaus **tape calculator** for Android with a scrolling paper tape and a 5×7 dot-matrix display.
+100 % offline – no tracking, no ads, **no permissions**.
+
+## Features
+- **Paper tape:** every calculation is printed and scrolls along automatically. Tap a number to reuse it.
+  - Negative entries and subtractions print in **red**, like the black/red ribbon of a real desk calculator.
+  - Double-tap the tape to switch between dark and warm cream paper.
+  - Feed blank lines with ↑ or by swiping up at the end of the tape.
+  - Copy the whole tape as text, or cut it off with the scissors.
+- **Dot-matrix display:** a 5×7 VFD look with small `M` and operator indicators. Double-tap it for classic matrix green.
+- **Real desk-calculator logic:** chain calculation from left to right.
+  - Percent: `200 + 19 %` = 238 (printed as `+ 19 % [38]`), `200 − 15 %` = 170, `200 × 15 %` = 30.
+  - Also `π`, `√`, `MC MR M− M+`, `00`, `+/−`, `⌫`, `C`, `AC`.
+  - 34-digit internal precision, German number format (`1.234,56`).
+- **Sound:** synthesized key click, paper feed and paper tear, generated in the app with no audio files. Mute it in the menu; the app also stays silent when the phone is in silent or vibrate mode.
+- **Themes:** Light/Dark and four colour schemes (Bauhaus Classic, Warm Paper, High Contrast, Monochrome).
+
+## Install
+Download `dentaku-v1.0-release.apk` from the [latest release](../../releases/latest) and check its SHA-256 checksum.
+Requires Android 8.0 (API 26) or newer.
+
+## Build
+```bash
+./gradlew testDebugUnitTest
+./gradlew assembleDebug assembleRelease
+```
+Release signing reads `keystore.properties` (not part of the repository). Without it, the release APK is signed with the debug key.
+
+## Privacy
+See [PRIVACY.md](PRIVACY.md): there is no network access and no data collection; settings stay on the device.
+
+## License
+🄯2026 AHGH – licensed under the [GNU General Public License v3.0](LICENSE) (GPL-3.0).
+Built with Kotlin, Jetpack Compose, AndroidX and Material Icons (© The Android Open Source Project / Google, Apache License 2.0).

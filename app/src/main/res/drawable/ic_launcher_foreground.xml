@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- dentaku: 3×3-Punkt-Logo – links oben Gelb, rechte Spalte oben/Mitte Blau, unten Rot, übrige Punkte Dunkelgrau.
+     Raster 18 dp, Radius 6,5 dp; äußerste Punkte liegen innerhalb der 66-dp-Sicherheitszone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFF2B705" android:pathData="M36,36 m-6.5,0 a6.5,6.5 0 1,0 13.0,0 a6.5,6.5 0 1,0 -13.0,0" />
+    <path android:fillColor="#FF3A3A3A" android:pathData="M54,36 m-6.5,0 a6.5,6.5 0 1,0 13.0,0 a6.5,6.5 0 1,0 -13.0,0" />
+    <path android:fillColor="#FF1D5BA6" android:pathData="M72,36 m-6.5,0 a6.5,6.5 0 1,0 13.0,0 a6.5,6.5 0 1,0 -13.0,0" />
+    <path android:fillColor="#FF3A3A3A" android:pathData="M36,54 m-6.5,0 a6.5,6.5 0 1,0 13.0,0 a6.5,6.5 0 1,0 -13.0,0" />
+    <path android:fillColor="#FF3A3A3A" android:pathData="M54,54 m-6.5,0 a6.5,6.5 0 1,0 13.0,0 a6.5,6.5 0 1,0 -13.0,0" />
+    <path android:fillColor="#FF1D5BA6" android:pathData="M72,54 m-6.5,0 a6.5,6.5 0 1,0 13.0,0 a6.5,6.5 0 1,0 -13.0,0" />
+    <path android:fillColor="#FF3A3A3A" android:pathData="M36,72 m-6.5,0 a6.5,6.5 0 1,0 13.0,0 a6.5,6.5 0 1,0 -13.0,0" />
+    <path android:fillColor="#FF3A3A3A" android:pathData="M54,72 m-6.5,0 a6.5,6.5 0 1,0 13.0,0 a6.5,6.5 0 1,0 -13.0,0" />
+    <path android:fillColor="#FFD62828" android:pathData="M72,72 m-6.5,0 a6.5,6.5 0 1,0 13.0,0 a6.5,6.5 0 1,0 -13.0,0" />
+</vector>
