@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dentaku — the calculator</title>
+<meta name="description" content="dentaku is an ad-free Bauhaus tape calculator for Android with a scrolling paper tape, 5×7 dot-matrix display, F/0/2/3/4 decimals and 5/4 rounding. 100% offline, no permissions, GPL-3.0.">
+<link rel="canonical" href="https://meshchosei.github.io/dentaku/">
+<meta property="og:title" content="dentaku — the calculator">
+<meta property="og:description" content="Ad-free Bauhaus tape calculator for Android. Paper tape, dot-matrix display, 100% offline, no permissions.">
+<meta property="og:url" content="https://meshchosei.github.io/dentaku/">
+<meta property="og:type" content="website">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='8' fill='%23121212'/%3E%3Cg fill='%233A3A3A'%3E%3Ccircle cx='54' cy='36' r='9'/%3E%3Ccircle cx='36' cy='54' r='9'/%3E%3Ccircle cx='54' cy='54' r='9'/%3E%3Ccircle cx='36' cy='72' r='9'/%3E%3Ccircle cx='54' cy='72' r='9'/%3E%3C/g%3E%3Ccircle cx='36' cy='36' r='9' fill='%23F2B705'/%3E%3Ccircle cx='72' cy='36' r='9' fill='%231D5BA6'/%3E%3Ccircle cx='72' cy='54' r='9' fill='%231D5BA6'/%3E%3Ccircle cx='72' cy='72' r='9' fill='%23D62828'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #ECE9E2; --surface: #F7F4ED; --ink: #111111; --muted: #5C5952; --rule: #111111;
+    --yellow: #F2B705; --blue: #1D5BA6; --red: #D62828; --grey: #3A3A3A;
+    --paper: #F6F1E3; --paper-ink: #1E1D1A; --paper-red: #C62828;
+    --button-ink: #FFFFFF;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121212; --surface: #1B1B1A; --ink: #F1EEE7; --muted: #A9A59C; --rule: #5A5853;
+      --paper: #1E1D1B; --paper-ink: #F1EEE7; --paper-red: #EF5350; --red: #EF5350;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121212; --surface: #1B1B1A; --ink: #F1EEE7; --muted: #A9A59C; --rule: #5A5853;
+    --paper: #1E1D1B; --paper-ink: #F1EEE7; --paper-red: #EF5350; --red: #EF5350;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+  header.top { padding: 48px 0 28px; }
+  .signet { display: flex; align-items: center; gap: 16px; }
+  .signet svg { width: 64px; height: 64px; flex: none; }
+  .title { display: inline-flex; flex-direction: column; position: relative; }
+  .title h1 { margin: 0; font-size: 44px; line-height: 1; font-weight: 600; letter-spacing: 0; }
+  .title .sub {
+    color: var(--red); font-size: 15.5px; font-weight: 500; margin-top: 4px;
+    display: flex; justify-content: space-between;
+  }
+  .pm { display: flex; align-items: center; gap: 8px; margin-left: 6px; }
+  .plus { position: relative; width: 24px; height: 24px; }
+  .plus::before, .plus::after { content: ""; position: absolute; }
+  .plus::before { left: 9px; top: 0; width: 6px; height: 24px; background: var(--yellow); }
+  .plus::after { top: 9px; left: 0; width: 24px; height: 6px; background: var(--blue); }
+  .minus { width: 24px; height: 6px; background: var(--red); }
+  .lead { font-size: 21px; max-width: 34em; margin: 28px 0 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 0; }
+  .btn {
+    display: inline-block; padding: 14px 22px; border-radius: 2px; text-decoration: none;
+    font-weight: 600; font-size: 16px;
+  }
+  .btn.primary { background: var(--blue); color: var(--button-ink); }
+  .btn.secondary { color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  .btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+  .note { color: var(--muted); font-size: 14px; margin-top: 10px; }
+
+  .stripes { display: flex; gap: 10px; margin: 40px 0; }
+  .stripes span { flex: 1; height: 5px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+  @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } .title h1 { font-size: 38px; } }
+
+  h2 { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
+  ul.features { list-style: none; padding: 0; margin: 0; }
+  ul.features li { padding: 10px 0 10px 22px; position: relative; border-bottom: 1px solid color-mix(in srgb, var(--rule) 25%, transparent); }
+  ul.features li::before { content: ""; position: absolute; left: 0; top: 19px; width: 10px; height: 10px; background: var(--ink); }
+  ul.features li:nth-child(3n+1)::before { background: var(--yellow); }
+  ul.features li:nth-child(3n+2)::before { background: var(--blue); }
+  ul.features li:nth-child(3n)::before { background: var(--red); }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.92em; }
+
+  /* Papierbon-Muster */
+  .tape {
+    background: var(--paper); color: var(--paper-ink); padding: 18px 20px 20px;
+    font: 18px/1.7 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    position: relative; margin-top: 10px;
+  }
+  .tape::before {
+    content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px;
+    background: linear-gradient(-45deg, var(--paper) 4px, transparent 0) 0 0 / 8px 8px repeat-x,
+                linear-gradient(45deg, var(--paper) 4px, transparent 0) 0 0 / 8px 8px repeat-x;
+  }
+  .row { display: grid; grid-template-columns: 2.4em 1fr 1.6em; }
+  .row .n { text-align: right; }
+  .row.red { color: var(--paper-red); }
+  .row.res { font-weight: 700; border-top: 1.5px solid currentColor; margin-top: 4px; padding-top: 2px; }
+  .row .x { grid-column: 2; text-align: right; font-size: 15px; opacity: 0.7; }
+  .tape-cap { color: var(--muted); font-size: 14px; margin-top: 8px; }
+
+  footer { margin: 56px 0 40px; padding-top: 20px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+  footer a, .links a { color: inherit; }
+  a { color: var(--blue); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) a { color: #7FA8E6; } }
+  :root[data-theme="dark"] a { color: #7FA8E6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="signet" aria-label="dentaku — the calculator">
+      <svg viewBox="0 0 108 108" role="img" aria-hidden="true">
+        <rect width="108" height="108" rx="6" fill="#121212"/>
+        <g fill="#3A3A3A">
+          <circle cx="54" cy="27" r="9"/><circle cx="27" cy="54" r="9"/><circle cx="54" cy="54" r="9"/>
+          <circle cx="27" cy="81" r="9"/><circle cx="54" cy="81" r="9"/>
+        </g>
+        <circle cx="27" cy="27" r="9" fill="#F2B705"/>
+        <circle cx="81" cy="27" r="9" fill="#1D5BA6"/>
+        <circle cx="81" cy="54" r="9" fill="#1D5BA6"/>
+        <circle cx="81" cy="81" r="9" fill="#D62828"/>
+      </svg>
+      <div class="title">
+        <h1>dentaku</h1>
+        <div class="sub" aria-hidden="true"><span>t</span><span>h</span><span>e</span><span>&nbsp;</span><span>c</span><span>a</span><span>l</span><span>c</span><span>u</span><span>l</span><span>a</span><span>t</span><span>o</span><span>r</span></div>
+        <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">the calculator</span>
+      </div>
+      <div class="pm" aria-hidden="true"><div class="plus"></div><div class="minus"></div></div>
+    </div>
+
+    <p class="lead">An ad-free Bauhaus <strong>tape calculator</strong> for Android, with a scrolling paper tape and a 5×7 dot-matrix display. It is 100&nbsp;% offline and asks for no permissions.</p>
+
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/meshchosei/dentaku/releases/latest">Download APK</a>
+      <a class="btn secondary" href="https://github.com/meshchosei/dentaku">Source code</a>
+    </div>
+    <p class="note">Android 8.0 or newer. Each release lists the SHA-256 checksum of its APK.</p>
+  </header>
+
+  <div class="stripes" aria-hidden="true">
+    <span style="background:var(--yellow)"></span><span style="background:var(--blue)"></span><span style="background:var(--red)"></span>
+  </div>
+
+  <section class="grid">
+    <div>
+      <h2>Features</h2>
+      <ul class="features">
+        <li><strong>Paper tape:</strong> every calculation is printed. Tap a number to reuse it, copy the tape, cut it with the scissors, or feed blank lines.</li>
+        <li><strong>Black/red ribbon:</strong> negative entries and subtractions print in red.</li>
+        <li><strong>Dot-matrix display</strong> with a VFD look. Double-tap for matrix green.</li>
+        <li><strong>Decimals</strong> <code>F</code>, <code>0</code>, <code>2</code>, <code>3</code>, <code>4</code> and <strong>rounding</strong> <code>5/4</code>, <code>↑</code>, <code>↓</code>, like the switches on a real desk calculator.</li>
+        <li><strong>Desk-calculator percent:</strong> <code>200 + 19 %</code> = 238. Also π, √ and <code>MC MR M− M+</code>.</li>
+        <li><strong>Sound:</strong> synthesized key click, paper feed and paper tear, which you can mute.</li>
+        <li>Light/dark mode and four colour schemes.</li>
+        <li><strong>Private:</strong> no ads, no tracking, no internet permission.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>On the tape</h2>
+      <div class="tape" aria-label="Example paper tape">
+        <div class="row"><span></span><span class="n">200</span><span></span></div>
+        <div class="row"><span>+</span><span class="n">19</span><span class="n">%</span></div>
+        <div class="row"><span class="x">[38,00]</span></div>
+        <div class="row res"><span>=</span><span class="n">238,00</span><span></span></div>
+        <div class="row red"><span>−</span><span class="n">50</span><span></span></div>
+        <div class="row res"><span>=</span><span class="n">188,00</span><span></span></div>
+        <div class="row red"><span>×</span><span class="n">−1</span><span></span></div>
+        <div class="row res red"><span>=</span><span class="n">−188,00</span><span></span></div>
+      </div>
+      <p class="tape-cap">Shown with 2 decimals and <code>5/4</code> rounding: results get two places, typed numbers stay as typed. Double-tap the tape in the app to switch to cream paper.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>🄯2026 AHGH · <a href="https://github.com/meshchosei/dentaku/blob/main/LICENSE">GPL-3.0</a></span>
+    <span class="links"><a href="https://github.com/meshchosei/dentaku/blob/main/PRIVACY.md">Privacy</a> · <a href="https://github.com/meshchosei/dentaku/releases">Releases</a></span>
+  </footer>
+</div>
+</body>
+</html>

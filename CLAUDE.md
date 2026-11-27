@@ -5,7 +5,7 @@ Eigenständiges Projekt – **nicht** Teil des meshchosei-Repos.
 
 ## Identität & Version
 - App-Name `dentaku` (`res/values/strings.xml`), keine Übersetzungsdateien; das Menü ist englisch.
-- v1.0 ist auf GitHub veröffentlicht. In Arbeit ist **`1.1`** (`versionCode = 2`, `versionName = "1.1"`), nur lokal bis zur Push-Freigabe. Der About-Bereich zeigt die Version aus `BuildConfig`, `VersionTest` prüft sie.
+- Veröffentlicht sind v1.0 und **`1.1`** (aktuell: `versionCode = 2`, `versionName = "1.1"`). Die Version erst für die nächste Veröffentlichung erhöhen und nur nach ausdrücklicher Push-Freigabe veröffentlichen. Der About-Bereich zeigt die Version aus `BuildConfig`, `VersionTest` prüft sie.
 - `applicationId = "de.ahgh.dentaku"` (Paket `de.ahgh.dentaku`, Debug: `.debug`; pseudonym, keine Klarnamen), `minSdk 26`, `targetSdk/compileSdk 35`.
 - **Null Berechtigungen**: kein Internet, kein Tracking, keine Werbung. Nach jedem Build mit `aapt2 dump badging` prüfen. Erlaubt ist nur die interne androidx-Berechtigung `…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.
 
@@ -59,6 +59,7 @@ Eigenständiges Projekt – **nicht** Teil des meshchosei-Repos.
 ## Lizenz & Dokumente
 - Lizenz GPL-3.0 (`LICENSE`), Fußzeile `🄯2026 AHGH`. Im About-Bereich steht unter OPEN SOURCE „Licensed under the GNU General Public License v3.0 (GPL-3.0).“
 - `README.md` (englisch), `PRIVACY.md`, `STYLE_GUIDE.md` (Gestaltungsregeln). Bei Designänderungen den STYLE_GUIDE mitpflegen.
+- Projektseite über GitHub Pages (Branch `main`, Pfad `/`): `https://meshchosei.github.io/dentaku/`. Dazu gehören `index.html` (eigenständig, keine CDNs oder Tracker), `sitemap.xml`, `robots.txt` und `.nojekyll`.
 - GitHub: `meshchosei/dentaku`. Commits als `AHGH <178297952+meshchosei@users.noreply.github.com>`. Erst nach ausdrücklicher Freigabe pushen.
 
 ## Rechenwerk
