@@ -58,7 +58,8 @@ dependencies {
 compose.desktop {
     application {
         mainClass = "de.ahgh.dentaku.desktop.MainKt"
-        javaHome = "/usr/lib/jvm/java-21-openjdk-amd64"
+        // Lokal (Debian) festes JDK 21, sonst (z. B. Windows-CI) das JDK, mit dem Gradle läuft
+        File("/usr/lib/jvm/java-21-openjdk-amd64").takeIf { it.isDirectory }?.let { javaHome = it.path }
         // Release-Bundle mit ProGuard: entfernt ungenutzten Code (v. a. die große Material-Icons-Bibliothek)
         buildTypes.release.proguard {
             configurationFiles.from(project.file("proguard-rules.pro"))
@@ -67,7 +68,7 @@ compose.desktop {
             version.set("7.4.2")   // 7.2.2 (Standard) liest keine JDK-21-Module
         }
         nativeDistributions {
-            targetFormats(TargetFormat.AppImage)
+            targetFormats(TargetFormat.AppImage, TargetFormat.Msi)
             packageName = "dentaku"
             packageVersion = appVersionName.let { if (it.count { c -> c == '.' } < 2) "$it.0" else it }
             description = "Ad-free Bauhaus tape calculator"
@@ -77,6 +78,13 @@ compose.desktop {
             modules("java.desktop", "java.instrument", "java.logging", "jdk.unsupported")
             linux {
                 iconFile.set(project.file("packaging/dentaku.png"))
+            }
+            windows {
+                iconFile.set(project.file("packaging/dentaku.ico"))
+                menuGroup = "Dentaku"
+                shortcut = true
+                dirChooser = true
+                upgradeUuid = "6f1d3c52-8b0e-4c7a-9a43-2d5e7b1f0a94"
             }
         }
     }

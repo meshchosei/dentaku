@@ -20,7 +20,7 @@ import javax.sound.sampled.Clip
 
 /**
  * Einstellungen als Properties-Datei unter `$XDG_CONFIG_HOME/dentaku/settings.properties`
- * (Standard `~/.config/dentaku/`). Jede Änderung wird sofort geschrieben.
+ * (Standard `~/.config/dentaku/`), unter Windows in `%APPDATA%\dentaku\`. Jede Änderung wird sofort geschrieben.
  */
 class PropertiesStore(private val file: File) : KeyValueStore {
     private val props = Properties().apply {
@@ -40,8 +40,11 @@ class PropertiesStore(private val file: File) : KeyValueStore {
 
     companion object {
         fun defaultFile(): File {
-            val base = System.getenv("XDG_CONFIG_HOME")?.takeIf { it.isNotBlank() }?.let(::File)
-                ?: File(System.getProperty("user.home"), ".config")
+            val home = System.getProperty("user.home")
+            val isWindows = System.getProperty("os.name").orEmpty().startsWith("Windows", ignoreCase = true)
+            val envBase = if (isWindows) System.getenv("APPDATA") else System.getenv("XDG_CONFIG_HOME")
+            val base = envBase?.takeIf { it.isNotBlank() }?.let(::File)
+                ?: if (isWindows) File(home, "AppData/Roaming") else File(home, ".config")
             return File(base, "dentaku/settings.properties")
         }
     }
