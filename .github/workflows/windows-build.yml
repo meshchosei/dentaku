@@ -25,7 +25,7 @@ jobs:
 
       - name: Build MSI and portable app
         shell: bash
-        run: ./gradlew :desktop:packageMsi :desktop:createDistributable
+        run: ./gradlew "-Dorg.gradle.java.home=$JAVA_HOME" :desktop:packageMsi :desktop:createDistributable
 
       - name: Zip portable app
         shell: pwsh
