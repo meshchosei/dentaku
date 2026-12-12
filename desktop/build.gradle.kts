@@ -23,6 +23,11 @@ sourceSets {
             "de/ahgh/dentaku/sound/AudioTrackPlayer.kt",
             "de/ahgh/dentaku/settings/SharedPrefsStore.kt",
             "de/ahgh/dentaku/ui/CalculatorScreen.kt",
+            // Bluetooth-Bon-Drucker (Android-BLE); Treiber, Registry, Renderer und PrinterPrefs bleiben gemeinsam
+            "de/ahgh/dentaku/ui/PrinterDialog.kt",
+            "de/ahgh/dentaku/printer/AndroidBleTransport.kt",
+            "de/ahgh/dentaku/printer/PrinterScanner.kt",
+            "de/ahgh/dentaku/printer/PrinterController.kt",
         )
     }
 }

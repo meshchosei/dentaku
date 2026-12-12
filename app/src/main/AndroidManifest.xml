@@ -1,6 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Bewusst KEINE Berechtigungen: kein Internet, kein Tracking, keine Werbung. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<!--
+    Kein Internet, kein Tracking, keine Werbung.
+    Einzige Berechtigungen: Bluetooth LE für den optionalen Bon-Drucker MXW01/MKW01.
+    Sie werden erst beim Antippen des Drucker-Symbols angefragt.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Bis Android 11: klassische Bluetooth-Rechte (bei Installation erteilt) -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <!-- Bis Android 11 liefert ein BLE-Scan ohne Standortrecht keine Treffer; nur für die Druckersuche -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
+    <!-- Ab Android 12: Scan ausdrücklich ohne Standortableitung -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
 
     <application
         android:allowBackup="false"

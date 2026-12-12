@@ -5,15 +5,17 @@ Eigenständiges Projekt – **nicht** Teil des meshchosei-Repos.
 
 ## Identität & Version
 - App-Name `dentaku` (`res/values/strings.xml`), keine Übersetzungsdateien; das Menü ist englisch.
-- Veröffentlicht sind v1.0 und **`1.1`** (aktuell: `versionCode = 2`, `versionName = "1.1"`). Die Version erst für die nächste Veröffentlichung erhöhen und nur nach ausdrücklicher Push-Freigabe veröffentlichen. Der About-Bereich zeigt die Version aus `BuildConfig`, `VersionTest` prüft sie.
+- Veröffentlicht sind v1.0, v1.1 und **`1.2.0`** (aktuell: `versionCode = 120`, `versionName = "1.2.0"`; ab 1.2.0 dreistellig, `versionCode` = Ziffern ohne Punkte). Die Version erst für die nächste Veröffentlichung erhöhen und nur nach ausdrücklicher Push-Freigabe veröffentlichen. Der About-Bereich zeigt die Version aus `BuildConfig`, `VersionTest` prüft sie.
 - `applicationId = "de.ahgh.dentaku"` (Paket `de.ahgh.dentaku`, Debug: `.debug`; pseudonym, keine Klarnamen), `minSdk 26`, `targetSdk/compileSdk 35`.
-- **Null Berechtigungen**: kein Internet, kein Tracking, keine Werbung. Nach jedem Build mit `aapt2 dump badging` prüfen. Erlaubt ist nur die interne androidx-Berechtigung `…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.
+- **Kein Internet**, kein Tracking, keine Werbung. Nach jedem Build mit `aapt2 dump badging` prüfen. Erlaubt sind nur:
+  - die interne androidx-Berechtigung `…DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`;
+  - Bluetooth für den Bon-Drucker: `BLUETOOTH_SCAN` (`neverForLocation`) und `BLUETOOTH_CONNECT`, dazu bis API 30 `BLUETOOTH`, `BLUETOOTH_ADMIN` und `ACCESS_FINE_LOCATION` (ohne Standort liefert der BLE-Scan dort nichts). Angefragt wird erst beim Antippen des Drucker-Symbols.
 
 ## Design (Bauhaus)
 - **Kein Rahmen und kein Unterstrich** um Icons und Schalter. Aktiv heißt volle Deckkraft, inaktiv gedimmt. Ecken nur `RoundedCornerShape(2.dp)`.
-- **Kopfzeile:** links das komplette Titel-Signet aus dem Menü-Kopf (`TitleSignet`, Größe `SignetSize.TopBar`, also Faktor 0,7 von `SignetSize.Drawer`): Punktlogo, `dentaku` mit rotem `the calculator` und `+ −`. Ein Tipp darauf öffnet das Menü. Rechts nur drei Icons: `ArrowUpward` (Papiervorschub), `ContentCopy` (Bon kopieren) und `ContentCut` (Bon abschneiden). Kein „BON“-Text, kein Hinweistext im leeren Bon.
+- **Kopfzeile:** links das komplette Titel-Signet aus dem Menü-Kopf (`TitleSignet`, Größe `SignetSize.TopBar`, also Faktor 0,7 von `SignetSize.Drawer`): Punktlogo, `dentaku` mit rotem `the calculator` und `+ −`. Ein Tipp darauf öffnet das Menü. Rechts nur drei Icons: `ArrowUpward` (Papiervorschub), `ContentCopy` (Bon kopieren) und `ContentCut` (Bon abschneiden). Auf Android steht davor das Drucker-Symbol (`PrinterUi`/`PrinterIcon`, siehe „Bon-Drucker“). Der Desktop übergibt `printer = null`. Kein „BON“-Text, kein Hinweistext im leeren Bon.
 - **Seitenmenü** (Tipp aufs Logo oder Wisch von links):
-  - Oben: About mit Version, „Ad-free Bauhaus tape calculator with dot-matrix display“, „100% offline – no tracking, no ads, no permissions“ und den Open-Source-Hinweisen.
+  - Oben: About mit Version, „Ad-free Bauhaus tape calculator with dot-matrix display“, „100% offline – no internet, no tracking, no ads.“ und den Open-Source-Hinweisen.
   - Unten, direkt über den Icons, zwei rahmenlose Auswahlzeilen (aktiv `alpha 1f` und fett, inaktiv `0.28f`, keine Kästen):
     - **Nachkommastellen:** `F` (Standard) | `0` | `2` | `3` | `4`.
     - **Rundung:** `5/4` (Standard) | `↑` | `↓`.
@@ -64,7 +66,7 @@ Eigenständiges Projekt – **nicht** Teil des meshchosei-Repos.
 - GitHub: `meshchosei/dentaku`. Commits als `AHGH <178297952+meshchosei@users.noreply.github.com>`. Erst nach ausdrücklicher Freigabe pushen.
 
 ## Linux-Desktop (`:desktop`, Compose for Desktop 1.6.11)
-- **Gemeinsamer Code:** `:desktop` kompiliert die Quellen aus `app/src/main/java` mit. Ausgeschlossen sind nur die Android-Teile: `MainActivity`, `CalcViewModel`, `AudioTrackPlayer`, `SharedPrefsStore` und `ui/CalculatorScreen.kt`.
+- **Gemeinsamer Code:** `:desktop` kompiliert die Quellen aus `app/src/main/java` mit. Ausgeschlossen sind nur die Android-Teile: `MainActivity`, `CalcViewModel`, `AudioTrackPlayer`, `SharedPrefsStore`, `ui/CalculatorScreen.kt` und die BLE-Teile des Bon-Druckers (`ui/PrinterDialog.kt`, `printer/{AndroidBleTransport,PrinterScanner,PrinterController}.kt`).
   - Logik und Zustand liegen in `CalculatorController`, die komplette Oberfläche in `ui/CalculatorUi.kt`. Beide gelten für **beide** Plattformen.
   - Neuer gemeinsamer Code darf deshalb **keine** Android-APIs verwenden. Android-Spezifisches gehört in die Hüllen `CalcViewModel` bzw. `CalculatorScreen` (Toast, Haptik, Zurück-Taste).
 - **Desktop-Teile** in `desktop/src/main/kotlin`:
@@ -94,6 +96,28 @@ Eigenständiges Projekt – **nicht** Teil des meshchosei-Repos.
 - Mit installiertem `.deb` keinen zusätzlichen Test-Eintrag in `~/.local/share/applications/` anlegen (doppelte Menüeinträge).
 - Das Linux-Bundle und das `.deb` werden erst nach ausdrücklicher Freigabe auf GitHub veröffentlicht.
 
+## Bon-Drucker (Android, BLE, `printer/`)
+- **Austauschbare Treiber** (`ThermalPrinterDriver.kt`): Interface `ThermalPrinterDriver` (`id`, `displayName`, `widthPx`, `matchesDevice`, `printBitmap(address, MonoBitmap, PrintDensity, onStatus)`), verwaltet von `PrinterDriverRegistry`. Profil `auto` erkennt das Gerät, sonst gilt die gewählte Treiber-ID. Treiber funken nur über `BleTransport`/`BleConnection` und sind deshalb rein und mit einem Fake testbar. **Neuer Drucker:** Treiber-Klasse schreiben und in `PrinterDriverRegistry.create` eintragen. UI, Scanner und Renderer bleiben unverändert.
+- **Erster Treiber:** `Mxw01Driver` (`Mxw01Driver.kt`) für den Mini-Thermodrucker `MXW01`/`MKW01`, MAC-Präfix `48:0F:57`, 384 px = 48 Bytes pro Zeile.
+- **Gemeinsam und rein (Tests unter `app/src/test/.../printer`):**
+  - `ThermalPrinterDriver`, `PrinterDriverRegistry`, `Mxw01Driver`.
+  - `Mxw01Protocol` (in `Mxw01Driver.kt`): UUIDs, `crc8` (Polynom `0x07`), Pakete `0x22 0x21 cmd 0x00 lenLo lenHi payload crc 0xFF`, `packRow` (**LSB zuerst**: linker Punkt = Bit 0, sonst druckt der MKW01 jedes Byte gespiegelt), `padRows` (mindestens 90 Zeilen) und `job`.
+  - `job` ergibt die Folge `A2` Schwärzung (50 ms) → `A1` Init (50 ms) → `A9` Raster-Job (100 ms) → Zeilen an `AE03` (15 ms je Zeile) → `AD` Flush.
+  - `ReceiptRenderer` (Rechenstreifen-Mitte), `ReceiptFont` (5×7, ergänzt `DotMatrixFont`) und `MonoBitmap` für den Bon.
+  - `ReceiptBranding.kt`: austauschbarer Kopf `ReceiptHeader` (Standard `BauhausHeader`, alternativ `TextHeader`/`ImageHeader`) und Fuß `ReceiptFooter` (Standard `BauhausFooter`: Linie, `Copyleft 🄯 2026 AHGH`, 24 Vorschubzeilen).
+  - `PrinterPrefs` mit den Schlüsseln `printer_address`, `printer_name`, `printer_density` und `printer_driver`.
+- **Nur Android** (im `:desktop` ausgeschlossen):
+  - `AndroidBleTransport`: GATT, MTU 247, Wiederholung bei Fehler 133. Bei kleiner MTU stückelt der Treiber die Zeilen.
+  - `PrinterScanner` und `BluetoothAccess`.
+  - `PrinterController`, der im `CalcViewModel` lebt.
+  - `ui/PrinterDialog.kt`.
+- **Bedienung:**
+  - Tipp aufs Symbol: ohne gespeicherten Drucker wird gesucht, sonst sofort gedruckt.
+  - Langer Druck öffnet das Drucker-Menü mit Treiber-Profil (*Auto* | *MKW01 · MXW01*), Schwärzung, *Test print*, *Forget* und Suche.
+  - Die Statusmeldung steht etwa 3 s am Bon-Rand.
+- **Nur Komplett-Bon-Druck:** Kopf + alle Rechenzeilen dicht untereinander + Fuß mit einmaligem Abreiß-Vorschub als **ein** Druckjob (`ReceiptRenderer.render` → `printBitmap`). Einen Live-Druck Zeile für Zeile gibt es bewusst nicht: Der MKW01 schiebt pro `0xA9`-Job einen festen Mindestvorschub, Einzelzeilen verschwenden Papier (Ende 2026 entfernt).
+- **Bon-Vorschau** ohne Drucker: `./gradlew :desktop:test` schreibt `desktop/build/receipts/*.png`.
+
 ## Rechenwerk
 - `engine/CalcEngine.kt` ist rein funktional (BigDecimal, 34 Stellen) und rechnet wie ein Tischrechner von links nach rechts.
 - **Prozent:** `200 + 19 %` = 238, gedruckt als `+ 19 % [38]`. `200 − 15 %` = 170. `200 × 15 %` = 30. `30 ÷ 15 %` = 200.
@@ -110,9 +134,9 @@ Eigenständiges Projekt – **nicht** Teil des meshchosei-Repos.
 ```bash
 ./gradlew --offline testDebugUnitTest          # alle Tests müssen grün sein
 ./gradlew --offline assembleDebug assembleRelease
-cp app/build/outputs/apk/debug/app-debug.apk       /mnt/bunker/dentaku-v1.1.apk
-cp app/build/outputs/apk/release/app-release.apk   /mnt/bunker/dentaku-v1.1-release.apk
-~/android-sdk/build-tools/34.0.0/apksigner verify --print-certs /mnt/bunker/dentaku-v1.1-release.apk
+cp app/build/outputs/apk/debug/app-debug.apk       /mnt/bunker/dentaku-v<VERSION>.apk
+cp app/build/outputs/apk/release/app-release.apk   /mnt/bunker/dentaku-v<VERSION>-release.apk
+~/android-sdk/build-tools/34.0.0/apksigner verify --print-certs /mnt/bunker/dentaku-v<VERSION>-release.apk
 ```
 - Das Release wird über `keystore.properties` signiert (in `.gitignore`). Der Keystore liegt in `~/tischrechner-dev/dentaku-release.jks`, CN=dentaku, O=AHGH. **Niemals committen und niemals verlieren.**
 - Neue Logik kommt als reine, testbare Kotlin-Objekte (Muster: `KeypadLayout`, `TapeStyle`, `DotMatrixFont`, `SoundSynth`) mit Unit-Tests unter `app/src/test`.

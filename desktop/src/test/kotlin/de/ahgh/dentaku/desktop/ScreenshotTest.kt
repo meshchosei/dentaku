@@ -15,6 +15,7 @@ import de.ahgh.dentaku.sound.PcmPlayer
 import de.ahgh.dentaku.sound.SoundId
 import de.ahgh.dentaku.ui.CalculatorUi
 import de.ahgh.dentaku.ui.DentakuTheme
+import de.ahgh.dentaku.ui.PrinterUi
 import org.jetbrains.skia.EncodedImageFormat
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -48,16 +49,21 @@ class ScreenshotTest {
     }
 
     // Rendern auf dem AWT-Thread, auf dem auch Composes Recomposer läuft (sonst Deadlock)
-    private fun shot(name: String, dark: Boolean, drawerOpen: Boolean = false) =
-        javax.swing.SwingUtilities.invokeAndWait { shotOnEdt(name, dark, drawerOpen) }
+    private fun shot(name: String, dark: Boolean, drawerOpen: Boolean = false, android: Boolean = false) =
+        javax.swing.SwingUtilities.invokeAndWait { shotOnEdt(name, dark, drawerOpen, android) }
 
-    private fun shotOnEdt(name: String, dark: Boolean, drawerOpen: Boolean) {
+    /** [android]: schmales Telefon (360 dp) mit Punktlogo und Drucker-Symbol wie in der Android-Kopfzeile. */
+    private fun shotOnEdt(name: String, dark: Boolean, drawerOpen: Boolean, android: Boolean) {
         val c = controller(dark)
         val out = File("build/screenshots").apply { mkdirs() }.resolve("$name.png")
-        ImageComposeScene(width = 420 * 2, height = 860 * 2, density = Density(2f)) {
+        val w = if (android) 360 else 420
+        ImageComposeScene(width = w * 2, height = 860 * 2, density = Density(2f)) {
             val settings by c.settings.collectAsState()
             val drawer = rememberDrawerState(if (drawerOpen) DrawerValue.Open else DrawerValue.Closed)
-            DentakuTheme(dark = dark, palette = settings.palette) { CalculatorUi(c, settings, dark, drawer, menuButton = true) }
+            DentakuTheme(dark = dark, palette = settings.palette) {
+                if (android) CalculatorUi(c, settings, dark, drawer, printer = PrinterUi({}, {}, status = "Printed"))
+                else CalculatorUi(c, settings, dark, drawer, menuButton = true)
+            }
         }.use { scene ->
             var t = 0L
             repeat(30) { scene.render(t); t += 50_000_000L }   // Animationen (Scrollen) ablaufen lassen
@@ -70,4 +76,5 @@ class ScreenshotTest {
     @Test fun lightCalculator() = shot("light", dark = false)
     @Test fun darkCalculator() = shot("dark", dark = true)
     @Test fun drawerOpen() = shot("drawer", dark = false, drawerOpen = true)
+    @Test fun androidHeaderWithPrinter() = shot("android-printer", dark = false, android = true)
 }

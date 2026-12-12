@@ -32,7 +32,9 @@ Verbindliche Gestaltungsregeln. Den technischen Ablauf für Build und Release be
 - **Logo-Raster:** Linke Spalte Gelb/Grau/Grau, mittlere Spalte dreimal Grau, rechte Spalte Blau/Blau/Rot.
 
 ## 4. Kopfzeile & Bon
-- **Kopfzeile:** links das Titel-Signet (ein Tipp öffnet das Menü), rechts genau drei Icons: Vorschub ↑, Kopieren, Schere.
+- **Kopfzeile:** links das Titel-Signet (ein Tipp öffnet das Menü), rechts genau drei Icons: Vorschub ↑, Kopieren, Schere. Auf Android steht davor ein viertes, das Drucker-Symbol im Linienstil (`PrinterIcon`, gezeichnet: Papierfach, Gehäuse, Bon mit zwei Zeilen; Strich 1,8/24). Während des Drucks ist es gedimmt (`0.28f`).
+- **Drucker-Menü** (`PrinterDialog`, langer Druck aufs Drucker-Symbol): rahmenlos, Ecken `2.dp`, Fläche `surface`. Die Schwärzung `Light | Normal | Dark` wird wie im Seitenmenü gewählt (aktiv fett, inaktiv `0.28f`). Darunter die Aktionen *Print tape*, *Test print* und *Forget* (während des Drucks gedimmt), dann die Suche. Die kurze Statusmeldung steht dezent am unteren Bon-Rand.
+- **Gedruckter Bon** (`ReceiptRenderer`, 384 px, 1 Bit): Kopf mit Punktlogo (Farbpunkte voll, graue Punkte als Ring) und `+ −`, darunter `DENTAKU · RECHENSTREIFEN`, Datum und eine Doppellinie (5 px + 1 px). Die Zeilen sind 5×7-Punktmatrix in Skalierung 4 (3-px-Punkte mit 1 px Lücke), Zahlen rechtsbündig, Ergebnisse fett unter einem 3-px-Strich. Unten kommen die gespiegelte Doppellinie, `Copyleft 🄯 2026 AHGH` und 24 leere Vorschubzeilen.
 - **Bon:**
   - Abrisskante oben, Monospace-Schrift.
   - Ergebniszeilen fett mit einer Linie darüber.

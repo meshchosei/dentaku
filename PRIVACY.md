@@ -1,8 +1,12 @@
 # Privacy Policy – dentaku
 
-**Short version: dentaku works 100 % offline. It collects nothing, sends nothing and requests no permissions.**
+**Short version: dentaku works 100 % offline. It collects nothing, sends nothing to the internet and only asks for Bluetooth when you use the receipt printer.**
 
-- **No permissions:** the app requests no Android permissions – not even internet access. It technically cannot send data anywhere.
+- **No internet:** the app has no internet permission. It technically cannot send data to any server.
+- **Bluetooth (optional, Android only):** only used to print the tape on a nearby `MXW01`/`MKW01` thermal printer. The permission is requested the first time you tap the printer icon, never at start-up.
+  - Android 12 and newer: *Nearby devices* (`BLUETOOTH_SCAN` with `neverForLocation`, `BLUETOOTH_CONNECT`).
+  - Android 8–11: Bluetooth scans require the *location* permission by Android rules. dentaku never reads your location.
+  - The tape is sent only to the printer you selected. Its Bluetooth address and your density choice are kept in the app's private storage.
 - **No tracking, no ads, no analytics:** there are no third-party SDKs, no advertising and no crash reporting.
 - **What stays on your device:** only your settings, kept in the app's private storage:
   - light/dark mode, sound on/off, colour scheme, paper colour, matrix green;

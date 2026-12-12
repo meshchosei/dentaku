@@ -49,6 +49,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -96,6 +98,8 @@ fun CalculatorUi(
      * Titelleiste das Logo schon als Icon zeigt. Android behält das Logo (Standard `false`).
      */
     menuButton: Boolean = false,
+    /** Android: Bluetooth-Bon-Drucker (Symbol in der Kopfzeile). `null` = kein Drucker-Symbol (Desktop). */
+    printer: PrinterUi? = null,
 ) {
     val state by vm.state.collectAsState()
     val p = LocalPalette.current
@@ -138,6 +142,7 @@ fun CalculatorUi(
                 },
                 onCut = vm::clearTape,
                 onFeed = vm::feedPaper,
+                printer = printer,
             )
             TapePanel(
                 state = state,
@@ -146,6 +151,7 @@ fun CalculatorUi(
                 onFeed = vm::feedPaper,
                 showHint = settings.showTapeHint(state.tape.isEmpty()),
                 onTake = { vm.press(Key.Take(it)) },
+                status = printer?.status,
                 modifier = Modifier.fillMaxWidth().fillMaxHeight(0.40f)
             )
             Spacer(Modifier.height(10.dp))
@@ -166,6 +172,7 @@ fun CalculatorUi(
 private fun HeaderBar(
     dark: Boolean, menuButton: Boolean,
     onLogo: () -> Unit, onCopy: () -> Unit, onCut: () -> Unit, onFeed: () -> Unit,
+    printer: PrinterUi?,
 ) {
     Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
         if (menuButton) MenuButton(onLogo)
@@ -179,6 +186,10 @@ private fun HeaderBar(
             showLogo = !menuButton,
         )
         Spacer(Modifier.weight(1f))
+        if (printer != null) {
+            PrinterAction(printer)
+            Spacer(Modifier.width(2.dp))
+        }
         IconAction(Icons.Filled.ArrowUpward, "Feed paper", onFeed)
         Spacer(Modifier.width(2.dp))
         IconAction(Icons.Outlined.ContentCopy, "Copy tape", onCopy)
@@ -197,6 +208,7 @@ private fun TapePanel(
     onTake: (BigDecimal) -> Unit,
     onFeed: () -> Unit,
     showHint: Boolean,
+    status: String? = null,
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
@@ -239,6 +251,18 @@ private fun TapePanel(
             ) {
                 itemsIndexed(state.tape) { _, line -> TapeRow(line, paper, onTake, onTogglePaper) }
             }
+            // Kurze Druck-Statusmeldung, dezent am unteren Bon-Rand
+            if (status != null) {
+                Text(
+                    status,
+                    color = paper.muted, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 1,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .background(paper.paper)
+                        .padding(vertical = 6.dp)
+                )
+            }
         }
     }
 }
@@ -272,6 +296,60 @@ private fun IconAction(icon: ImageVector, desc: String, onClick: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Icon(icon, contentDescription = desc, tint = p.ink, modifier = Modifier.size(22.dp))
+    }
+}
+
+/**
+ * Bon-Drucker in der Kopfzeile (nur Android). Tipp: Drucker wählen bzw. Bon drucken, langer Druck: Drucker-Menü.
+ * [busy] dimmt das Symbol während des Drucks.
+ */
+@Immutable
+class PrinterUi(
+    val onPrint: () -> Unit,
+    val onSettings: () -> Unit,
+    val busy: Boolean = false,
+    val status: String? = null,
+)
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun PrinterAction(printer: PrinterUi) {
+    val p = LocalPalette.current
+    Box(
+        Modifier
+            .size(44.dp)
+            .clip(KeyShape)
+            .combinedClickable(
+                role = Role.Button,
+                onClickLabel = "Print tape",
+                onLongClickLabel = "Printer settings",
+                onLongClick = printer.onSettings,
+                onClick = printer.onPrint,
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        PrinterIcon(p.ink.copy(alpha = if (printer.busy) 0.28f else 1f), Modifier.size(22.dp))
+    }
+}
+
+/** Drucker im Bauhaus-Linienstil: Papierfach, Gehäuse, ausgegebener Bon mit zwei Zeilen. */
+@Composable
+fun PrinterIcon(color: Color, modifier: Modifier) {
+    Canvas(modifier) {
+        val u = size.minDimension / 24f
+        val w = 1.8f * u
+        fun l(x1: Float, y1: Float, x2: Float, y2: Float) =
+            drawLine(color, Offset(x1 * u, y1 * u), Offset(x2 * u, y2 * u), strokeWidth = w, cap = StrokeCap.Square)
+        // Papierfach oben
+        l(7f, 3f, 17f, 3f); l(7f, 3f, 7f, 8f); l(17f, 3f, 17f, 8f)
+        // Gehäuse (unten offen, dort tritt der Bon aus)
+        l(3f, 8f, 21f, 8f); l(3f, 8f, 3f, 17f); l(21f, 8f, 21f, 17f)
+        l(3f, 17f, 7f, 17f); l(17f, 17f, 21f, 17f)
+        // Bon
+        l(7f, 13f, 7f, 21f); l(17f, 13f, 17f, 21f); l(7f, 21f, 17f, 21f); l(7f, 13f, 17f, 13f)
+        l(9.5f, 16f, 14.5f, 16f); l(9.5f, 18.5f, 14.5f, 18.5f)
+        // Betriebspunkt
+        drawCircle(color, 1.1f * u, Offset(18f * u, 10.8f * u))
     }
 }
 

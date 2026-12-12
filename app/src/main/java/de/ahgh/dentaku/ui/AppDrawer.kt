@@ -112,7 +112,7 @@ fun AppDrawer(
                 SectionLabel("ABOUT")
                 Text("Version ${BuildConfig.VERSION_NAME}", color = p.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 Text("Ad-free Bauhaus tape calculator with dot-matrix display.", color = p.ink, fontSize = 14.sp)
-                Text("100% offline – no tracking, no ads, no permissions.", color = p.ink, fontSize = 14.sp)
+                Text("100% offline – no internet, no tracking, no ads.", color = p.ink, fontSize = 14.sp)
                 Spacer(Modifier.height(4.dp))
                 SectionLabel("OPEN SOURCE")
                 Text(
